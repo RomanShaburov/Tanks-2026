@@ -1,0 +1,306 @@
+[gd_scene load_steps=20 format=4 uid="uid://b8wk2m7p4nqx1"]
+
+[ext_resource type="PackedScene" uid="uid://mfxaskty4hrm" path="res://scenes/Tank/Player.tscn" id="2"]
+[ext_resource type="Texture2D" uid="uid://d0bnoilig7yxs" path="res://assets/ground_shaker_asset/Terrains/terrain.png" id="2_mssve"]
+[ext_resource type="PackedScene" uid="uid://crbjyol17koge" path="res://scenes/obtacles/wall.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://b5ewq03v7qkiv" path="res://scenes/Walls/IndestructibleWall.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://dwrghveyttq4p" path="res://scenes/Walls/DestructibleWall.tscn" id="5"]
+[ext_resource type="AudioStream" uid="uid://bxl5wv7crhm5" path="res://assets/Music/68. Sad Eyes.mp3" id="6"]
+[ext_resource type="Script" uid="uid://3wsw25sk74o6" path="res://scripts/Field.gd" id="8"]
+[ext_resource type="Texture2D" uid="uid://dflh11hetycup" path="res://assets/backround/PNG/Blocks/Block_A_02.png" id="10_block_a"]
+[ext_resource type="Texture2D" uid="uid://0o1k3bwfch45" path="res://assets/backround/PNG/Blocks/Block_C_02.png" id="11_block_c"]
+[ext_resource type="Script" uid="uid://lxo4dtnvkpka" path="res://scripts/WallTileMap.gd" id="12_wall_script"]
+[ext_resource type="PackedScene" uid="uid://dfpgy8w1vxtx0" path="res://scenes/Tank/Enemy.tscn" id="13_l2fsl"]
+[ext_resource type="Resource" uid="uid://qsjfx3w3rsll" path="res://resources/enemies/enemy_light.tres" id="14_6q3ph"]
+[ext_resource type="PackedScene" uid="uid://bjw4bj0fr4c7q" path="res://scenes/Base.tscn" id="15"]
+[ext_resource type="PackedScene" uid="uid://336qfi6ddylt" path="res://scenes/Tank/HUD.tscn" id="21"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2i15a"]
+texture = ExtResource("2_mssve")
+texture_region_size = Vector2i(128, 128)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+6:3/0 = 0
+0:4/0 = 0
+1:4/0 = 0
+2:4/0 = 0
+3:4/0 = 0
+4:4/0 = 0
+5:4/0 = 0
+6:4/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_block_a"]
+texture = ExtResource("10_block_a")
+texture_region_size = Vector2i(128, 128)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_block_c"]
+texture = ExtResource("11_block_c")
+texture_region_size = Vector2i(128, 128)
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_combined"]
+tile_size = Vector2i(128, 128)
+sources/1 = SubResource("TileSetAtlasSource_block_a")
+sources/2 = SubResource("TileSetAtlasSource_block_c")
+sources/0 = SubResource("TileSetAtlasSource_2i15a")
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_cxgh7"]
+vertices = PackedVector2Array(2973.17, 29, 2999.81, 1538.89, 2741, 825.883, 2741, 476.523, 1612.2, 29, 2363.51, 456.43, 1595.49, 296.508, 2380.45, 830.109, 1962.61, 1528.08, 1940.6, 1383, 1959.36, 814.648, 1950.61, 577.148, 1463.58, 319.313, 1611.63, 605.844, 1471.61, 437.688, 704.453, 1531.22, 502.773, 1536.83, 513.547, 1311.59, 723.391, 1414.63, 1024.87, 1391.51, 767.172, 1300.61, 1054.97, 1311.27, 1620.4, 826.344, 1355.75, 1383, 1246.37, 1303.62, 1190, 1041.32, 1190, 890.328, 695.18, 873.656, 691.18, 1101.18, 281.852, 1068.74, 277.852, 814.148, 633.828, 438.898, 1359.74, 1546.65, 1261.41, 1543.31, 23.5469, 179.25, 16.4766, 29, 882.18, 29, 168.102, 183.281, 891.602, 234.68, 638.227, 279.578, 163.906, 612.211, 1087.14, 301.289, 1083.2, 29, 1390.4, 29, 1393.86, 217.102, 1284.29, 257.953, 968.859, 408.211, 1275.5, 463.469, 918.477, 636.781, 942.742, 476.523, 775.102, 1213.27, 1053.27, 1221.3, 23.9297, 810.359, 20.1797, 624.18, 732.813, 491.891, 728.703, 620.141, 976.32, 309.344, 1049.22, 1067.27)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3), PackedInt32Array(4, 0, 3, 5, 6), PackedInt32Array(7, 2, 1, 8, 9), PackedInt32Array(7, 9, 10, 5), PackedInt32Array(5, 10, 11), PackedInt32Array(12, 6, 5, 11, 13, 14), PackedInt32Array(15, 16, 17, 18), PackedInt32Array(19, 18, 17, 20, 21), PackedInt32Array(22, 10, 9, 23, 24, 25, 26), PackedInt32Array(27, 28, 29, 30, 31), PackedInt32Array(23, 32, 33, 24), PackedInt32Array(34, 35, 36, 37), PackedInt32Array(37, 36, 38, 39), PackedInt32Array(40, 37, 39, 31, 30), PackedInt32Array(41, 42, 43, 44, 45), PackedInt32Array(46, 41, 45, 47, 26, 48, 49), PackedInt32Array(21, 20, 50, 51, 24), PackedInt32Array(30, 52, 53, 40), PackedInt32Array(27, 31, 54, 55), PackedInt32Array(26, 27, 55, 48), PackedInt32Array(46, 56, 41), PackedInt32Array(51, 57, 25, 24), PackedInt32Array(14, 13, 22, 26, 47)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(6, 19, 2983, 19, 3010, 1549, 1954, 1538, 1932, 1393, 1366, 1393, 1370, 1557, 1252, 1553, 1237, 1314, 1062, 1321, 1032, 1401, 732, 1424, 713, 1541, 29, 1560, 10, 615, 154, 603, 158, 193, 14, 189)])
+
+[node name="Field" type="Node2D"]
+script = ExtResource("8")
+
+[node name="WallLayer" type="TileMapLayer" parent="."]
+tile_map_data = PackedByteArray("AAARAAAAAQAAAAAAAAASAAAAAQAAAAAAAAATAAAAAQAAAAAAAAAWAAAAAQAAAAAAAAAWAAEAAQAAAAAAAAAWAAIAAQAAAAAAAAAVAAsAAQAAAAAAAAAVAAoAAQAAAAAAAAAWAAoAAQAAAAAAAAAWAAsAAQAAAAAAAAATAAQAAQAAAAAAAAATAAUAAQAAAAAAAAAUAAUAAQAAAAAAAAAUAAQAAQAAAAAAAAANAAUAAQAAAAAAAAAOAAUAAQAAAAAAAAALAAwAAQAAAAAAAAAMAAwAAQAAAAAAAAANAAwAAQAAAAAAAAAOAAwAAQAAAAAAAAAVAAwAAQAAAAAAAAAWAAwAAQAAAAAAAAA=")
+tile_set = SubResource("TileSet_combined")
+script = ExtResource("12_wall_script")
+
+[node name="TileMapLayer" type="TileMapLayer" parent="."]
+z_index = -1
+tile_map_data = PackedByteArray("AAAHAAIAAAAAAAEAAAAAAAEAAAAAAAEAAAABAAEAAAABAAEAAAACAAEAAAADAAEAADADAAEAAAAAAAEAAAAEAAEAAAAAAAEAAAAFAAIAAAAAAAEAAAAGAAIAAAAAAAEAAAAGAAMAAAAAAAEAAAAGAAQAAAAAAAEAAAAFAAQAAAAEAAEAAFAEAAMAAAAAAAEAAAADAAMAAAAAAAEAAAACAAIAAAADAAEAADABAAIAAAAAAAEAAAADAAIAAAAAAAEAAAAEAAIAAAAAAAEAAAAAAAAAAAAAAAEAAAABAAAAAAAAAAEAAAACAAAAAAADAAEAADADAAAAAAAAAAEAAAAEAAAAAAAAAAEAAAAFAAAAAAAAAAEAAAAGAAAAAAAAAAEAAAAHAAAAAAAAAAEAAAAIAAAAAAAAAAEAAAAJAAAAAAAAAAEAAAAKAAAAAAABAAEAAAALAAAAAAAAAAEAAAAMAAAAAAACAAEAAAANAAAAAAAAAAEAAAAOAAAAAAAAAAEAAAAOAAEAAAAAAAEAAAAOAAIAAAAAAAEAAAAOAAMAAAADAAEAAFAOAAQAAAAAAAEAAAAOAAUAAAAAAAEAAAAOAAYAAAAAAAEAAAAOAAcAAAABAAEAAAAOAAgAAAAAAAEAAAAOAAkAAAAAAAEAAAAOAAoAAAAAAAEAAAAOAAsAAAAAAAEAAAAOAAwAAAAAAAEAAAANAAwAAAAAAAEAAAAMAAwAAAAAAAEAAAALAAwAAAABAAEAAAAKAAwAAAADAAEAAAAJAAwAAAAAAAEAAAAIAAwAAAAAAAEAAAAGAAwAAAAAAAEAAAAFAAwAAAAAAAEAAAAEAAwAAAAAAAEAAAADAAwAAAAAAAEAAAACAAwAAAAAAAEAAAABAAwAAAAAAAEAAAAAAAwAAAAAAAEAAAAAAAsAAAACAAEAAAAAAAoAAAAAAAEAAAAAAAkAAAAAAAEAAAAAAAgAAAAAAAEAAAAAAAcAAAAAAAEAAAAAAAYAAAABAAEAAAAAAAUAAAACAAEAAAAAAAQAAAAAAAEAAAAAAAMAAAAAAAEAAAAGAAgAAAAAAAEAAAAGAAcAAAAAAAEAAAAGAAYAAAAAAAEAAAAGAAUAAAADAAEAAGAFAAUAAAAEAAEAAGAEAAUAAAAAAAEAAAAEAAQAAAADAAEAAGADAAQAAAADAAEAAGACAAQAAAAEAAEAAGACAAMAAAADAAEAADABAAMAAAAAAAEAAAABAAQAAAAAAAEAAAABAAUAAAAAAAEAAAABAAYAAAAAAAEAAAABAAcAAAAAAAEAAAABAAgAAAAAAAEAAAABAAkAAAAAAAEAAAABAAoAAAAAAAEAAAABAAsAAAAAAAEAAAACAAsAAAAAAAEAAAACAAoAAAAAAAEAAAACAAkAAAAAAAEAAAACAAgAAAAAAAEAAAACAAcAAAAAAAEAAAACAAYAAAAAAAEAAAACAAUAAAACAAEAADADAAUAAAAAAAEAAAADAAYAAAAAAAEAAAADAAcAAAAAAAEAAAADAAgAAAABAAEAAAADAAkAAAAAAAEAAAADAAoAAAAAAAEAAAADAAAsAAAAAAAEAAAAEAAsAAAABAAEAAAAEAAoAAAAAAAEAAAAEAAkAAAAAAAEAAAAEAAgAAAAAAAEAAAAEAAcAAAAAAAEAAAAEAAYAAAAAAAEAAAAFAAYAAAAAAAEAAAAFAAcAAAAAAAEAAAAFAAgAAAAAAAEAAAAFAAkAAAAAAAEAAAAFAAoAAAAAAAEAAAAFAAsAAAAAAAEAAAAGAAsAAAAAAAEAAAAGAAoAAAAAAAEAAAAGAAkAAAAAAAEAAAAHAAkAAAAAAAEAAAAHAAgAAAAAAAEAAAAHAAcAAAAAAAEAAAAHAAYAAAAAAAEAAAAHAAUAAAAEAAEAADAHAAQAAAAEAAEAAAAHAAMAAAAAAAEAAAAIAAMAAAAAAAEAAAAIAAIAAAAAAAEAAAAIAAEAAAAAAAEAAAAHAAEAAAAAAAEAAAAGAAEAAAAAAAEAAAAFAAEAAAAAAAEAAAAJAAEAAAACAAEAAAAJAAIAAAAAAAEAAAAJAAMAAAAAAAEAAAAJAAQAAAADAAEAAFAIAAQAAAADAAEAAFAIAAUAAAAAAAEAAAAIAAYAAAAAAAEAAAAIAAcAAAAAAAEAAAAIAAgAAAAAAAEAAAAIAAkAAAABAAEAAAAIAAoAAAAAAAEAAAAHAAoAAAAAAAEAAAAIAAsAAAAAAAEAAAAJAAsAAAAAAAEAAAAJAAoAAAAAAAEAAAAJAAkAAAAAAAEAAAAJAAgAAAACAAEAAAAJAAcAAAAAAAEAAAAJAAYAAAAAAAEAAAAJAAUAAAAAAAEAAAAKAAUAAAAAAAEAAAAKAAQAAAADAAEAAFAKAAMAAAAAAAEAAAAKAAIAAAAAAAEAAAAKAAEAAAAAAAEAAAALAAEAAAAAAAEAAAALAAIAAAAAAAEAAAALAAMAAAAAAAEAAAALAAQAAAADAAEAAFALAAUAAAAAAAEAAAALAAYAAAAAAAEAAAAKAAYAAAAAAAEAAAAKAAcAAAAEAAEAAAAKAAgAAAADAAEAAAAKAAkAAAADAAEAAAAKAAoAAAAFAAEAAAAKAAsAAAADAAEAAAALAAsAAAAAAAEAAAALAAoAAAADAAEAAFALAAkAAAACAAEAAAALAAgAAAAAAAEAAAALAAcAAAADAAEAAFAMAAcAAAAEAAEAADAMAAYAAAADAAEAAAAMAAUAAAADAAEAAAAMAAQAAAAFAAEAADAMAAMAAAAEAAEAAAAMAAIAAAABAAEAAAAMAAEAAAAAAAEAAAANAAEAAAAAAAEAAAANAAIAAAAAAAEAAAANAAMAAAADAAEAAGANAAQAAAAAAAEAAAANAAUAAAACAAEAAAANAAYAAAAAAAEAAAANAAcAAAAAAAEAAAANAAgAAAAAAAEAAAAMAAgAAAAAAAEAAAAMAAkAAAAAAAEAAAAMAAoAAAADAAEAAFAMAAsAAAAAAAEAAAANAAsAAAACAAEAAAANAAoAAAAAAAEAAAANAAkAAAAAAAEAAAAFAAMAAAAAAAEAAAAAAAIAAAAAAAEAAAAHAAsAAAAAAAEAAAAHAAwAAAAAAAEAAAKAAUAAAAFAAEAADAKAAMAAAAEAAEAAAAKAAsAAAADAAEAAAAKAAoAAAADAAEAAAAKAAkAAAADAAEAAAAKAAgAAAADAAEAAAAKAAcAAAADAAEAAAAKAAYAAAADAAEAAAAKAAQAAAADAAEAAAAJAAUAAAADAAEAAFAIAAUAAAADAAEAAFAHAAUAAAADAAEAAFALAAMAAAADAAEAAFAMAAMAAAADAAEAAFANAAMAAAADAAEAAFAHAAwAAAAAAAEAAAAHAAsAAAAAAAEAAAAHAAoAAAAAAAEAAAAHAAkAAAACAAEAAAAHAAgAAAAAAAEAAAAGAAkAAAAAAAEAAAAFAAkAAAAAAAEAAAAEAAkAAAAAAAEAAAAEAAoAAAAAAAEAAAADAAsAAAAAAAEAAAAEAAsAAAAAAAEAAAAFAAsAAAAAAAEAAAAFAAoAAAAAAAEAAAAGAAoAAAAAAAEAAAAFAAcAAAAAAAEAAAAFAAYAAAAAAAEAAAAEAAYAAAACAAEAAFAFAAgAAAAAAAEAAAAEAAcAAAAAAAEAAAAEAAgAAAAAAAEAAAAHAAcAAAAAAAEAAAAHAAYAAAAAAAEAAAAIAAYAAAAAAAEAAAAJAAYAAAAAAAEAAAAJAAcAAAAAAAEAAAAJAAgAAAAAAAEAAAAJAAkAAAABAAEAAAAJAAoAAAAAAAEAAAAIAAoAAAAAAAEAAAAIAAsAAAAAAAEAAAAIAAkAAAAAAAEAAAAIAAgAAAAAAAEAAAAIAAcAAAAAAAEAAAAJAAsAAAAAAAEAAAAMAAsAAAAAAAEAAAALAAsAAAAAAAEAAAAMAAoAAAAAAAEAAAANAAoAAAAAAAEAAAANAAsAAAACAAEAAFALAAkAAAAAAAEAAAALAAgAAAAAAAEAAAALAAcAAAAAAAEAAAAMAAcAAAAAAAEAAAAMAAYAAAAAAAEAAAAMAAUAAAAAAAEAAAAMAAQAAAAAAAEAAAALAAQAAAAAAAEAAAALAAUAAAAAAAEAAAALAAYAAAAAAAEAAAAMAAkAAAAAAAEAAAANAAkAAAAAAAEAAAANAAgAAAAAAAEAAAANAAcAAAAAAAEAAAANAAYAAAACAAEAAAANAAUAAAAAAAEAAAANAAQAAAAAAAEAAAAMAAgAAAAAAAEAAAALAAoAAAAAAAEAAAAFAAMAAAAAAAEAAAAGAAEAAAAAAAEAAAAFAAEAAAAAAAEAAAAHAAEAAAAAAAEAAAAAAAIAAAAAAAEAAAAGAAsAAAAAAAEAAAANAAEAAAAAAAEAAAAMAAEAAAAAAAEAAAALAAEAAAAAAAEAAAAKAAEAAAAAAAEAAAAJAAEAAAAAAAEAAAAIAAEAAAAAAAEAAAAHAAMAAAAAAAEAAAAHAAQAAAAAAAEAAAAIAAQAAAAAAAEAAAAJAAMAAAACAAEAAAAIAAIAAAAAAAEAAAAIAAMAAAABAAEAAAAJAAQAAAAAAAEAAAAJAAIAAAAAAAEAAAAKAAIAAAAAAAEAAAALAAIAAAAAAAEAAAAMAAIAAAAAAAEAAAANAAIAAAAAAAEAAAAPAAMAAAAFAAEAADAPAAIAAAAEAAEAAAAVAAIAAAAEAAEAADAPAAQAAAADAAEAAAAPAAUAAAADAAEAAAAPAAYAAAADAAEAAAAPAAcAAAADAAEAAAAPAAgAAAADAAEAAAAPAAkAAAADAAEAAAAPAAoAAAADAAEAAAAPAAsAAAAEAAEAAGAQAAsAAAADAAEAAFARAAsAAAADAAEAAFASAAsAAAADAAEAAFATAAsAAAADAAEAAFAUAAsAAAADAAEAAFAVAAsAAAADAAEAAFAWAAsAAAADAAEAAFAXAAsAAAADAAEAAFAQAAIAAAADAAEAAFARAAIAAAADAAEAAFASAAIAAAADAAEAAFATAAIAAAADAAEAAFAUAAIAAAADAAEAAFAVAAEAAAADAAEAADAVAAAAAAADAAEAADAQAAMAAAAAAAEAAAAQAAQAAAAAAAEAAAAQAAUAAAAAAAEAAAAQAAYAAAAAAAEAAAAQAAcAAAAAAAEAAAAQAAgAAAAAAAEAAAAQAAkAAAAAAAEAAAAQAAoAAAAAAAEAAAARAAMAAAAAAAEAAAARAAQAAAAAAAEAAAARAAUAAAAAAAEAAAARAAYAAAAAAAEAAAARAAcAAAAAAAEAAAARAAgAAAAAAAEAAAARAAkAAAAAAAEAAAARAAoAAAAAAAEAAAASAAMAAAAAAAEAAAASAAQAAAAAAAEAAAASAAUAAAAAAAEAAAASAAYAAAAAAAEAAAASAAcAAAAAAAEAAAASAAgAAAAAAAEAAAASAAkAAAAAAAEAAAASAAoAAAAAAAEAAAATAAMAAAAAAAEAAAATAAQAAAACAAEAAAATAAUAAAAAAAEAAAATAAYAAAAAAAEAAAATAAcAAAAAAAEAAAATAAgAAAAAAAEAAAATAAkAAAAAAAEAAAATAAoAAAAAAAEAAAAUAAMAAAAAAAEAAAAUAAQAAAAAAAEAAAAUAAUAAAAAAAEAAAAUAAYAAAAAAAEAAAAUAAcAAAAAAAEAAAAUAAgAAAAAAAEAAAAUAAkAAAAAAAEAAAAUAAoAAAAAAAEAAAAVAAMAAAACAAEAAGAVAAQAAAAAAAEAAAAVAAUAAAAAAAEAAAAVAAYAAAAAAAEAAAAVAAcAAAAAAAEAAAAVAAgAAAAAAAEAAAAVAAkAAAAAAAEAAAAVAAoAAAABAAEAAGAWAAMAAAAAAAEAAAAWAAQAAAAAAAEAAAAWAAUAAAAAAAEAAAAWAAYAAAABAAEAAFAWAAcAAAACAAEAADAWAAgAAAAAAAEAAAAWAAkAAAAAAAEAAAAWAAoAAAAAAAEAAAAXAAMAAAAAAAEAAAAXAAQAAAAAAAEAAAAXAAUAAAAAAAEAAAAXAAYAAAAAAAEAAAAXAAcAAAAAAAEAAAAXAAgAAAAAAAEAAAAXAAkAAAAAAAEAAAAXAAoAAAAAAAEAAAAWAAAAAAAAAAEAAAAWAAEAAAABAAEAAAAWAAIAAAAAAAEAAAAXAAAAAAAAAAEAAAAXAAEAAAAAAAEAAAAXAAIAAAAAAAEAAAAPAAAAAAACAAEAAFAPAAEAAAAAAAEAAAAQAAAAAAAAAAEAAAAQAAEAAAAAAAEAAAARAAAAAAAAAAEAAAARAAEAAAACAAEAAAASAAAAAAAAAAEAAAASAAEAAAAAAAEAAAATAAAAAAABAAEAAFATAAEAAAAAAAEAAAAUAAAAAAAAAAEAAAAUAAEAAAAAAAEAAAAPAAwAAAAAAAEAAAAQAAwAAAAAAAEAAAARAAwAAAAAAAEAAAASAAwAAAAAAAEAAAATAAwAAAAAAAEAAAAUAAwAAAAAAAEAAAAVAAwAAAAAAAEAAAAWAAwAAAAAAAEAAAAXAAwAAAAAAAEAAAA=")
+tile_set = SubResource("TileSet_combined")
+
+[node name="HUD" parent="." instance=ExtResource("21")]
+
+[node name="PlayerTank" parent="." instance=ExtResource("2")]
+position = Vector2(543, 318)
+
+[node name="Camera2D" type="Camera2D" parent="PlayerTank"]
+limit_left = 0
+limit_top = 0
+limit_right = 3000
+limit_bottom = 1600
+position_smoothing_enabled = true
+position_smoothing_speed = 10.0
+drag_horizontal_enabled = true
+drag_vertical_enabled = true
+drag_left_margin = 0.1
+drag_top_margin = 0.1
+drag_right_margin = 0.1
+drag_bottom_margin = 0.1
+
+[node name="IngameWalls" type="Node" parent="."]
+
+[node name="IndestructibleWall" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(80, 81)
+
+[node name="IndestructibleWall2" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(970, 74)
+
+[node name="IndestructibleWall3" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(210, 76)
+
+[node name="DestructibleWall" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(1489, 211)
+
+[node name="DestructibleWall2" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(833, 540)
+
+[node name="DestructibleWall3" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(69, 540)
+
+[node name="DestructibleWall4" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(68, 416)
+
+[node name="DestructibleWall5" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(68, 287)
+
+[node name="DestructibleWall6" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(67, 905)
+
+[node name="DestructibleWall7" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(198, 906)
+
+[node name="DestructibleWall10" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(70, 1031)
+
+[node name="DestructibleWall11" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(195, 1028)
+
+[node name="DestructibleWall12" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(241, 1339)
+
+[node name="IndestructibleWall8" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(392, 1338)
+
+[node name="IndestructibleWall9" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(230, 1192)
+
+[node name="IndestructibleWall10" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(389, 1489)
+
+[node name="DestructibleWall13" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(1148, 1410)
+
+[node name="DestructibleWall14" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(2379, 1512)
+
+[node name="DestructibleWall15" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(951, 1128)
+
+[node name="DestructibleWall16" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(808, 1112)
+
+[node name="DestructibleWall17" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(805, 981)
+
+[node name="DestructibleWall18" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(944, 984)
+
+[node name="DestructibleWall19" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(1070, 986)
+
+[node name="IndestructibleWall11" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(1831, 83)
+
+[node name="IndestructibleWall13" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(2594, 1494)
+
+[node name="IndestructibleWall4" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(962, 1505)
+
+[node name="DestructibleWall20" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(1740, 271)
+
+[node name="DestructibleWall21" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(1380, 354)
+
+[node name="IndestructibleWall5" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(817, 1507)
+
+[node name="IndestructibleWall6" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(676, 1213)
+
+[node name="IndestructibleWall7" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(528, 1216)
+
+[node name="IndestructibleWall14" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(873, 343)
+
+[node name="IndestructibleWall15" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(739, 363)
+
+[node name="IndestructibleWall16" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(981, 213)
+
+[node name="DestructibleWall8" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(522, 84)
+
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="IngameWalls"]
+stream = ExtResource("6")
+volume_db = -20.712
+autoplay = true
+bus = &"Music"
+
+[node name="IndestructibleWall#IndestructibleWall12" parent="." instance=ExtResource("4")]
+position = Vector2(1488, 78)
+
+[node name="BorderWalls" type="Node" parent="."]
+
+[node name="wall" parent="BorderWalls" instance=ExtResource("3")]
+position = Vector2(-15, 0)
+
+[node name="wall6" parent="BorderWalls" instance=ExtResource("3")]
+position = Vector2(3020, 610)
+
+[node name="wall7" parent="BorderWalls" instance=ExtResource("3")]
+position = Vector2(3023, 1086)
+
+[node name="wall8" parent="BorderWalls" instance=ExtResource("3")]
+position = Vector2(-15, 604)
+
+[node name="wall9" parent="BorderWalls" instance=ExtResource("3")]
+position = Vector2(-12, 1075)
+
+[node name="wall10" parent="BorderWalls" instance=ExtResource("3")]
+position = Vector2(3029, -8)
+rotation = 1.5708
+scale = Vector2(1, 2.435)
+
+[node name="wall11" parent="BorderWalls" instance=ExtResource("3")]
+position = Vector2(1636, -12)
+rotation = 1.5708
+
+[node name="wall2" parent="BorderWalls" instance=ExtResource("3")]
+position = Vector2(3020, 0)
+
+[node name="wall5" parent="BorderWalls" instance=ExtResource("3")]
+position = Vector2(1027, 1654)
+rotation = 1.5708
+scale = Vector2(1, 1.75)
+
+[node name="wall3" parent="BorderWalls" instance=ExtResource("3")]
+position = Vector2(3021, 1653)
+rotation = 1.5708
+scale = Vector2(1, 3.47)
+
+[node name="wall4" parent="BorderWalls" instance=ExtResource("3")]
+position = Vector2(1036, -15)
+rotation = 1.5708
+scale = Vector2(1, 1.75)
+
+[node name="Base" parent="." instance=ExtResource("15")]
+position = Vector2(758, 137)
+type_base = 0
+
+[node name="Navigation2D" type="Node2D" parent="."]
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="Navigation2D"]
+navigation_polygon = SubResource("NavigationPolygon_cxgh7")
+
+[node name="Polygon2D2" type="Polygon2D" parent="Navigation2D/NavigationRegion2D"]
+visible = false
+position = Vector2(35, -12)
+polygon = PackedVector2Array(2339, 479, 2696, 498, 2696, 828, 2355, 832)
+
+[node name="Polygon2D" type="Polygon2D" parent="Navigation2D/NavigationRegion2D"]
+visible = false
+position = Vector2(35, -12)
+polygon = PackedVector2Array(1587, 627, 1595, 828, 1914, 817, 1906, 600)
+
+[node name="Polygon2D3" type="Polygon2D" parent="Navigation2D/NavigationRegion2D"]
+visible = false
+polygon = PackedVector2Array(-1, 820, 268, 824, 272, 1078, 701, 1112, 705, 884, 1180, 900, 1180, 1033, 1039, 1059, 1043, 1211, 766, 1203, 758, 1291, 504, 1302, 492, 1553, 37, 1549)
+
+[node name="Polygon2D4" type="Polygon2D" parent="Navigation2D/NavigationRegion2D"]
+visible = false
+polygon = PackedVector2Array(648, 288, 644, 433, 743, 486, 739, 611, 910, 626, 933, 474, 959, 406, 967, 300, 1077, 292, 1073, 15, 891, 3, 902, 243)
+
+[node name="Polygon2D5" type="Polygon2D" parent="Navigation2D/NavigationRegion2D"]
+visible = false
+polygon = PackedVector2Array(1400, 7, 1404, 224, 1294, 265, 1286, 452, 1461, 429, 1453, 311, 1586, 288, 1605, -16, 1426, -16)
+
+[node name="EnemyBase" parent="." instance=ExtResource("15")]
+position = Vector2(2289, 1093)
+
+[node name="Enemy" parent="." instance=ExtResource("13_l2fsl")]
+position = Vector2(1746, 450)
+enemy_data = ExtResource("14_6q3ph")

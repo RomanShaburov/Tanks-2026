@@ -1,0 +1,313 @@
+[gd_scene load_steps=15 format=4 uid="uid://dhi7h2hkywvuo"]
+
+[ext_resource type="PackedScene" uid="uid://mfxaskty4hrm" path="res://scenes/Tank/Player.tscn" id="2"]
+[ext_resource type="Texture2D" uid="uid://d0bnoilig7yxs" path="res://assets/ground_shaker_asset/Terrains/terrain.png" id="2_mssve"]
+[ext_resource type="PackedScene" uid="uid://crbjyol17koge" path="res://scenes/obtacles/wall.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://b5ewq03v7qkiv" path="res://scenes/Walls/IndestructibleWall.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://dwrghveyttq4p" path="res://scenes/Walls/DestructibleWall.tscn" id="5"]
+[ext_resource type="AudioStream" uid="uid://bxl5wv7crhm5" path="res://assets/Music/68. Sad Eyes.mp3" id="6"]
+[ext_resource type="Script" uid="uid://3wsw25sk74o6" path="res://scripts/Field.gd" id="8"]
+[ext_resource type="PackedScene" uid="uid://dfpgy8w1vxtx0" path="res://scenes/Tank/Enemy.tscn" id="11_fn4ql"]
+[ext_resource type="Resource" uid="uid://d17w5hoo3u0qm" path="res://resources/enemies/enemy_stationary.tres" id="12_ht2ea"]
+[ext_resource type="PackedScene" uid="uid://bjw4bj0fr4c7q" path="res://scenes/Base.tscn" id="15"]
+[ext_resource type="PackedScene" uid="uid://336qfi6ddylt" path="res://scenes/Tank/HUD.tscn" id="21"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2i15a"]
+texture = ExtResource("2_mssve")
+texture_region_size = Vector2i(128, 128)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+6:3/0 = 0
+0:4/0 = 0
+1:4/0 = 0
+2:4/0 = 0
+3:4/0 = 0
+4:4/0 = 0
+5:4/0 = 0
+6:4/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_4osdq"]
+tile_size = Vector2i(128, 128)
+sources/0 = SubResource("TileSetAtlasSource_2i15a")
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_y2ul6"]
+vertices = PackedVector2Array(2092.56, 494, 2120.54, 417.242, 2253.16, 70.1875, 2903.13, 404.156, 2919.76, 1138.02, 2082.78, 674.242, 2110.55, 221.891, 1247, 82.8281, 1247, 505, 1088.07, 221.141, 1017, -232.773, 1084.93, 657.617, 1251, 861.172, 1655, -61.8516, 1655, 406.781, 1449.25, 86.1719, 1454.23, -208.359, 1438.75, 505, 1598.16, 803.578, 1448.4, 857.82, 1920.98, 494, 1853.55, -345.68, 1845.54, -499.883, 2917.21, -488.102, 2240.72, -388.25, 2925.77, -95.2969, 2464.1, -108.711, 2467.11, -382.758, 1448.22, -485, 1672.62, -485, 1667.63, -351.313, 1251, 1127.24, 1074, 1131.73, 1074, 983.641, 621.18, 397.883, 891.773, 400.883, 885.758, 665.406, 669.156, 607.969, 15.8516, 773, 480.891, 773, 477.891, 1047.19, 10.1563, 1134.87, 875.57, 1124.11, 657.75, 1043.82, 883.563, 990.328, 1264.57, -484.977, 1253.6, -220.617, 1017, -401, 22, -483.008, 861.297, -401, 588.461, -167.141, 22, 276.883, 610.063, 20.7891, 1857.42, 196.969, 1869.48, -65.1563, 1800.33, 968.93, 1437.39, 1140.97, 1591.6, 972.156, 635.781, 214.867, 751.953, 24.0938)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3, 4, 5), PackedInt32Array(2, 1, 6), PackedInt32Array(7, 8, 9, 10), PackedInt32Array(11, 9, 8, 12), PackedInt32Array(13, 14, 15, 16), PackedInt32Array(17, 15, 14, 18, 19), PackedInt32Array(14, 1, 0, 20), PackedInt32Array(14, 20, 18), PackedInt32Array(21, 22, 23, 24), PackedInt32Array(23, 25, 26, 27), PackedInt32Array(16, 28, 29, 30, 13), PackedInt32Array(12, 31, 32, 33, 11), PackedInt32Array(34, 35, 36, 37), PackedInt32Array(38, 39, 40, 41), PackedInt32Array(42, 41, 40, 43), PackedInt32Array(44, 42, 43, 37, 36), PackedInt32Array(45, 46, 10, 47), PackedInt32Array(48, 45, 47, 49), PackedInt32Array(48, 49, 50, 51), PackedInt32Array(51, 50, 52, 34), PackedInt32Array(2, 6, 53, 54, 24), PackedInt32Array(55, 5, 4), PackedInt32Array(55, 4, 56, 57), PackedInt32Array(57, 56, 19, 18), PackedInt32Array(17, 19, 12, 8), PackedInt32Array(36, 11, 33, 44), PackedInt32Array(34, 37, 51), PackedInt32Array(58, 34, 52), PackedInt32Array(58, 52, 59, 9), PackedInt32Array(9, 59, 10), PackedInt32Array(7, 10, 46, 16, 15), PackedInt32Array(54, 13, 30, 21), PackedInt32Array(24, 54, 21), PackedInt32Array(24, 23, 27)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(12, -493, 1275, -495, 1264, -230, 1444, -219, 1438, -495, 1683, -495, 1678, -361, 1843, -356, 1835, -510, 2927, -498, 2936, -85, 2454, -99, 2457, -373, 2251, -378, 2263, 64, 2913, 398, 2930, 1148, 1427, 1151, 1438, 868, 1261, 871, 1261, 1137, 1064, 1142, 1064, 994, 893, 1000, 885, 1134, 0, 1145, 6, 763, 491, 763, 488, 1037, 648, 1034, 659, 614, 12, 283)])
+
+[node name="Level_4" type="Node2D"]
+script = ExtResource("8")
+
+[node name="TileMapLayer" type="TileMapLayer" parent="."]
+z_index = -1
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAEAAAAAAAEAAAAAAAEAAAAAAAIAAAAAAAEAAAAAAAMAAAAAAAEAAAAAAAQAAAAAAAEAAAAAAAUAAAAAAAEAAAAAAAYAAAABAAEAADAAAAcAAAAAAAEAAAAAAAgAAAAAAAEAAAABAAAAAAAAAAEAAAABAAEAAAACAAEAAGABAAIAAAABAAEAAAABAAMAAAAAAAEAAAABAAQAAAAAAAEAAAABAAUAAAAAAAEAAAABAAYAAAAAAAEAAAABAAcAAAAAAAEAAAABAAgAAAAAAAEAAAACAAAAAAAAAAEAAAACAAEAAAAAAAEAAAACAAIAAAAAAAEAAAACAAMAAAAAAAEAAAACAAQAAAAAAAEAAAACAAUAAAAAAAEAAAACAAYAAAAAAAEAAAACAAcAAAAAAAEAAAACAAgAAAAEAAEAAAADAAAAAAAEAAEAAAADAAEAAAADAAEAAAADAAIAAAADAAEAAAADAAMAAAAEAAEAAGADAAQAAAACAAEAAAADAAUAAAAAAAEAAAADAAYAAAACAAEAAFADAAcAAAAAAAEAAAADAAgAAAADAAEAAFAEAAAAAAADAAEAAFAEAAEAAAAAAAEAAAAEAAIAAAAAAAEAAAAEAAMAAAADAAEAAFAEAAQAAAAAAAEAAAAEAAUAAAAAAAEAAAAEAAYAAAAAAAEAAAAEAAcAAAAAAAEAAAAEAAgAAAADAAEAAFAFAAAAAAADAAEAAFAFAAEAAAAAAAEAAAAFAAIAAAAAAAEAAAAFAAMAAAADAAEAAFAFAAQAAAAAAAEAAAAFAAUAAAAAAAEAAAAFAAYAAAAAAAEAAAAFAAcAAAAAAAEAAAAFAAgAAAADAAEAAFAGAAAAAAADAAEAAFAGAAEAAAAAAAEAAAAGAAIAAAAAAAEAAAAGAAQAAAADAAEAAAAGAAUAAAAFAAEAAAAGAAYAAAADAAEAAAAGAAcAAAADAAEAAAAGAAgAAAAEAAEAADAHAAAAAAADAAEAAFAHAAEAAAAAAAEAAAAHAAIAAAAAAAEAAAAHAAMAAAAAAAEAAAAHAAQAAAAAAAEAAAAHAAUAAAADAAEAAFAHAAYAAAAAAAEAAAAHAAcAAAAAAAEAAAAHAAgAAAAAAAEAAAAIAAAAAAADAAEAAFAIAAEAAAAAAAEAAAAIAAIAAAAAAAEAAAAIAAMAAAAAAAEAAAAIAAQAAAAAAAEAAAAIAAUAAAADAAEAAFAIAAYAAAAAAAEAAAAIAAcAAAAAAAEAAAAIAAgAAAABAAEAAFAJAAAAAAAEAAEAADAJAAEAAAAAAAEAAAAJAAIAAAACAAEAAAAJAAMAAAAAAAEAAAAJAAQAAAAAAAEAAAAJAAUAAAADAAEAAFAJAAYAAAAAAAEAAAAJAAcAAAAAAAEAAAAJAAgAAAAAAAEAAAAKAAAAAAAAAAEAAAAKAAEAAAAAAAEAAAAKAAIAAAAAAAEAAAAKAAMAAAAAAAEAAAAKAAQAAAABAAEAAFAKAAUAAAADAAEAAFAKAAYAAAACAAEAAFAKAAcAAAAAAAEAAAAKAAgAAAAAAAEAAAALAAAAAAAAAAEAAAALAAEAAAAAAAEAAAALAAIAAAAAAAEAAAALAAMAAAAAAAEAAAALAAQAAAAAAAEAAAALAAUAAAAFAAEAAFALAAYAAAADAAEAAAALAAcAAAADAAEAAAALAAgAAAAEAAEAAGAMAAAAAAADAAEAAAAMAAEAAAADAAEAAAAMAAIAAAADAAEAAAAMAAMAAAADAAEAAAAMAAQAAAADAAEAAAAMAAUAAAAEAAEAADAMAAYAAAAAAAEAAAAMAAcAAAAAAAEAAAAMAAgAAAADAAEAAFANAAAAAAAAAAEAAAANAAEAAAAAAAEAAAANAAIAAAAAAAEAAAANAAMAAAAAAAEAAAANAAQAAAAAAAEAAAANAAUAAAACAAEAADANAAYAAAAAAAEAAAANAAcAAAAAAAEAAAANAAgAAAADAAEAAFAOAAAAAAAAAAEAAAAOAAEAAAACAAEAAFAOAAIAAAAAAAEAAAAOAAMAAAABAAEAADAOAAQAAAAAAAEAAAAOAAUAAAAAAAEAAAAOAAYAAAAAAAEAAAAOAAcAAAAAAAEAAAAOAAgAAAADAAEAAFAAAPz/AAAAAAEAAAAAAP3/AAAAAAEAAAAAAP7/AAAAAAEAAAAAAP//AAAAAAEAAAABAPz/AAAAAAEAAAABAP3/AAAAAAEAAAABAP7/AAAAAAEAAAABAP//AAAAAAEAAAACAPz/AAAAAAEAAAACAP3/AAABAAEAAGACAP7/AAAAAAEAAAACAP//AAAAAAEAAAADAPz/AAAAAAEAAAADAP3/AAAAAAEAAAADAP7/AAAAAAEAAAADAP//AAAAAAEAAAAEAPz/AAAAAAEAAAAEAP3/AAAAAAEAAAAEAP7/AAACAAEAADAEAP//AAAAAAEAAAAFAPz/AAAAAAEAAAAFAP3/AAAAAAEAAAAFAP7/AAAAAAEAAAAFAP//AAAAAAEAAAAGAPz/AAAAAAEAAAAGAP3/AAAAAAEAAAAGAP7/AAAAAAEAAAAGAP//AAAAAAEAAAAHAPz/AAAAAAEAAAAHAP3/AAAAAAEAAAAHAP7/AAABAAEAADAHAP//AAAAAAEAAAAIAPz/AAAAAAEAAAAIAP3/AAAAAAEAAAAIAP7/AAAAAAEAAAAIAP//AAAAAAEAAAAJAPz/AAAAAAEAAAAJAP3/AAAAAAEAAAAJAP7/AAAAAAEAAAAJAP//AAAEAAEAAAAKAPz/AAAAAAEAAAAKAP3/AAAAAAEAAAAKAP7/AAAAAAEAAAAKAP//AAADAAEAAFALAPz/AAACAAEAADALAP3/AAAAAAEAAAALAP7/AAAAAAEAAAALAP//AAADAAEAAFAMAPz/AAABAAEAAFAMAP3/AAAAAAEAAAAMAP7/AAAEAAEAAAAMAP//AAAFAAEAADANAPz/AAAAAAEAAAANAP3/AAAAAAEAAAANAP7/AAADAAEAAFANAP//AAAAAAEAAAAOAPz/AAAAAAEAAAAOAP3/AAAAAAEAAAAOAP7/AAADAAEAAFAOAP//AAAAAAEAAAAPAPz/AAAEAAEAAAAPAP3/AAADAAEAADAPAP7/AAAFAAEAADAPAP//AAADAAEAADAPAAAAAAAEAAEAAGAPAAEAAAAAAAEAAAAPAAIAAAAAAAEAAAAPAAMAAAAAAAEAAAAPAAQAAAAAAAEAAAAPAAUAAAAAAAEAAAAPAAYAAAAAAAEAAAAPAAcAAAAAAAEAAAAPAAgAAAADAAEAAFAQAPz/AAADAAEAAFAQAP3/AAAAAAEAAAAQAP7/AAAAAAEAAAAQAP//AAAAAAEAAAAQAAAAAAADAAEAAFAQAAEAAAAAAAEAAAAQAAIAAAABAAEAAGAQAAMAAAAAAAEAAAAQAAQAAAAAAAEAAAAQAAUAAAAAAAEAAAAQAAYAAAAAAAEAAAAQAAcAAAAAAAEAAAAQAAgAAAADAAEAAFARAPz/AAADAAEAAFARAP3/AAACAAEAADARAP7/AAABAAEAAAARAP//AAAAAAEAAAARAAAAAAAEAAEAAFARAAEAAAADAAEAAAARAAIAAAADAAEAAAARAAMAAAADAAEAAAARAAQAAAADAAEAAAARAAUAAAADAAEAAAARAAYAAAADAAEAAAARAAcAAAADAAEAAAARAAgAAAAFAAEAAGASAPz/AAADAAEAAFASAP3/AAAAAAEAAAASAP7/AAAAAAEAAAASAP//AAAAAAEAAAASAAAAAAAAAAEAAAASAAEAAAAAAAEAAAASAAIAAAAAAAEAAAASAAMAAAAAAAEAAAASAAQAAAAAAAEAAAASAAUAAAAAAAEAAAASAAYAAAAAAAEAAAASAAcAAAABAAEAAFASAAgAAAADAAEAAFATAPz/AAAEAAEAAFATAP3/AAAEAAEAAGATAP7/AAAAAAEAAAATAP//AAAAAAEAAAATAAAAAAAAAAEAAAATAAEAAAACAAEAAGATAAIAAAAAAAEAAAATAAMAAAAAAAEAAAATAAQAAAAAAAEAAAATAAUAAAACAAEAAAATAAYAAAAAAAEAAAATAAcAAAAAAAEAAAATAAgAAAADAAEAAFAUAPz/AAAAAAEAAAAUAP3/AAADAAEAAFAUAP7/AAABAAEAAGAUAP//AAAAAAEAAAAUAAAAAAAAAAEAAAAUAAIAAAAAAAEAAAAUAAMAAAABAAEAAAAUAAQAAAAAAAEAAAAUAAUAAAAAAAEAAAAUAAYAAAAAAAEAAAAUAAcAAAAAAAEAAAAUAAgAAAADAAEAAGAVAPz/AAAAAAEAAAAVAP3/AAADAAEAAFAVAP7/AAAAAAEAAAAVAP//AAAAAAEAAAAVAAAAAAAAAAEAAAAVAAEAAAAAAAEAAAAVAAIAAAAAAAEAAAAVAAMAAAAAAAEAAAAVAAQAAAAAAAEAAAAVAAUAAAAEAAEAAAAVAAYAAAADAAEAADAVAAcAAAADAAEAADAVAAgAAAAEAAEAADAWAPz/AAAAAAEAAAAWAP3/AAADAAEAAFAWAP7/AAACAAEAAAAWAP//AAAAAAEAAAAWAAAAAAAAAAEAAAAWAAEAAAAAAAEAAAAWAAIAAAAAAAEAAAAWAAMAAAACAAEAAFAWAAQAAAAAAAEAAAAWAAUAAAADAAEAAFAWAAYAAAAAAAEAAAAWAAcAAAACAAEAAAAWAAgAAAAAAAEAAAAGAAMAAAAEAAEAAFAUAAEAAAAAAAEAAAA=")
+tile_set = SubResource("TileSet_4osdq")
+
+[node name="HUD" parent="." instance=ExtResource("21")]
+
+[node name="PlayerTank" parent="." instance=ExtResource("2")]
+position = Vector2(543, 318)
+
+[node name="Camera2D" type="Camera2D" parent="PlayerTank"]
+limit_left = 0
+limit_top = -500
+limit_right = 2940
+limit_bottom = 1150
+position_smoothing_enabled = true
+position_smoothing_speed = 10.0
+drag_horizontal_enabled = true
+drag_vertical_enabled = true
+drag_left_margin = 0.1
+drag_top_margin = 0.1
+drag_right_margin = 0.1
+drag_bottom_margin = 0.1
+
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6")
+volume_db = -20.712
+autoplay = true
+bus = &"Music"
+
+[node name="IngameWalls" type="Node" parent="."]
+
+[node name="IndestructibleWall" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(74, 687)
+
+[node name="IndestructibleWall2" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(202, 688)
+
+[node name="IndestructibleWall3" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(329, 691)
+
+[node name="IndestructibleWall4" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(458, 688)
+
+[node name="IndestructibleWall5" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(586, 821)
+
+[node name="IndestructibleWall6" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(587, 951)
+
+[node name="IndestructibleWall7" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(586, 689)
+
+[node name="IndestructibleWall8" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(2368, -10)
+
+[node name="IndestructibleWall9" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(2496, -9)
+
+[node name="IndestructibleWall10" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(2623, -6)
+
+[node name="IndestructibleWall11" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(2752, -9)
+
+[node name="IndestructibleWall12" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(2368, -271)
+
+[node name="IndestructibleWall13" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(2369, -141)
+
+[node name="IndestructibleWall14" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(2880, -8)
+
+[node name="IndestructibleWall15" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(1360, -436)
+
+[node name="IndestructibleWall16" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(1357, -304)
+
+[node name="IndestructibleWall17" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(1360, 170)
+
+[node name="IndestructibleWall18" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(1357, 295)
+
+[node name="IndestructibleWall19" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(1354, 424)
+
+[node name="IndestructibleWall20" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(1357, 1093)
+
+[node name="IndestructibleWall21" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(1357, 958)
+
+[node name="DestructibleWall" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(1762, 170)
+
+[node name="IndestructibleWall22" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(1753, 308)
+
+[node name="IndestructibleWall23" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(1891, 308)
+
+[node name="IndestructibleWall24" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(2029, 311)
+
+[node name="IndestructibleWall25" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(724, 308)
+
+[node name="IndestructibleWall26" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(862, 308)
+
+[node name="IndestructibleWall27" parent="IngameWalls" instance=ExtResource("4")]
+position = Vector2(1000, 311)
+
+[node name="DestructibleWall2" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(1768, 35)
+
+[node name="DestructibleWall3" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(2619, 126)
+
+[node name="DestructibleWall4" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(2879, 123)
+
+[node name="DestructibleWall5" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(2876, 255)
+
+[node name="DestructibleWall6" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(2751, 123)
+
+[node name="DestructibleWall7" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(68, 557)
+
+[node name="DestructibleWall8" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(198, 560)
+
+[node name="DestructibleWall9" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(327, 560)
+
+[node name="DestructibleWall10" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(81, 428)
+
+[node name="DestructibleWall11" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(929, -308)
+
+[node name="DestructibleWall12" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(815, -194)
+
+[node name="DestructibleWall13" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(701, -77)
+
+[node name="DestructibleWall14" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(1723, 865)
+
+[node name="DestructibleWall15" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(1848, 736)
+
+[node name="DestructibleWall19" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(996, 446)
+
+[node name="DestructibleWall20" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(993, 575)
+
+[node name="DestructibleWall16" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(1974, 611)
+
+[node name="DestructibleWall17" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(1768, -436)
+
+[node name="DestructibleWall18" parent="IngameWalls" instance=ExtResource("5")]
+position = Vector2(987, 1082)
+
+[node name="BorderWalls" type="Node" parent="."]
+
+[node name="wall" parent="BorderWalls" instance=ExtResource("3")]
+position = Vector2(-15, 0)
+
+[node name="wall7" parent="BorderWalls" instance=ExtResource("3")]
+position = Vector2(-26, -528)
+
+[node name="wall8" parent="BorderWalls" instance=ExtResource("3")]
+position = Vector2(-15, 604)
+
+[node name="wall2" parent="BorderWalls" instance=ExtResource("3")]
+position = Vector2(2957, -519)
+scale = Vector2(1, 2.76)
+
+[node name="wall4" parent="BorderWalls" instance=ExtResource("3")]
+position = Vector2(3251, -520)
+rotation = 1.5708
+scale = Vector2(1, 5.7)
+
+[node name="wall11" parent="BorderWalls" instance=ExtResource("3")]
+position = Vector2(3251, 1171)
+rotation = 1.5708
+scale = Vector2(1, 5.7)
+
+[node name="Base" parent="." instance=ExtResource("15")]
+position = Vector2(149, 1002)
+type_base = 0
+
+[node name="Navigation2D" type="Node2D" parent="."]
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="Navigation2D"]
+visible = false
+navigation_polygon = SubResource("NavigationPolygon_y2ul6")
+
+[node name="Polygon2D" type="Polygon2D" parent="Navigation2D/NavigationRegion2D"]
+visible = false
+polygon = PackedVector2Array(1257, 93, 1439, 96, 1429, 495, 1257, 495)
+
+[node name="Polygon2D2" type="Polygon2D" parent="Navigation2D/NavigationRegion2D"]
+visible = false
+polygon = PackedVector2Array(645, 225, 1078, 231, 1075, 648, 896, 655, 902, 391, 632, 388)
+
+[node name="Polygon2D3" type="Polygon2D" parent="Navigation2D/NavigationRegion2D"]
+visible = false
+polygon = PackedVector2Array(1665, -52, 1665, 397, 2110, 407, 2101, 231, 1847, 206, 1859, -55)
+
+[node name="Polygon2D4" type="Polygon2D" parent="Navigation2D/NavigationRegion2D"]
+visible = false
+polygon = PackedVector2Array(1608, 808, 1925, 504, 2082, 504, 2073, 670, 1796, 959, 1602, 962)
+
+[node name="Polygon2D5" type="Polygon2D" parent="Navigation2D/NavigationRegion2D"]
+visible = false
+polygon = PackedVector2Array(619, 11, 748, 14, 1007, -237, 1007, -391, 865, -391, 599, -163)
+
+[node name="EnemyBase" parent="." instance=ExtResource("15")]
+position = Vector2(2785, -344)
+
+[node name="Enemy" parent="." instance=ExtResource("11_fn4ql")]
+position = Vector2(1908, 164)
+enemy_data = ExtResource("12_ht2ea")
+_type_enemy = 3
+
+[node name="Enemy2" parent="." instance=ExtResource("11_fn4ql")]
+position = Vector2(1494, 308)
+enemy_data = ExtResource("12_ht2ea")
+_type_enemy = 3
+
+[node name="Enemy3" parent="." instance=ExtResource("11_fn4ql")]
+position = Vector2(1479, -315)
+enemy_data = ExtResource("12_ht2ea")
+_type_enemy = 3
+
+[node name="Area2D" parent="." instance=ExtResource("15")]
+position = Vector2(2586, 919)

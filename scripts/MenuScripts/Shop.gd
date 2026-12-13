@@ -87,7 +87,7 @@ var ammo_types = [
 	{"id": 1, "name": "Средний", "price": 0, "desc": "Тяжелее и мощнее: выше урон, но короче дистанция.", "icon": "res://assets/future_tanks/PNG/Effects/Medium_Shell.png"},
 	{"id": 2, "name": "Легкий", "price": 0, "desc": "Быстрый и дальнобойный снаряд с меньшим уроном.", "icon": "res://assets/future_tanks/PNG/Effects/Light_Shell.png"},
 	{"id": 3, "name": "Фугас", "price": 3000, "desc": "Взрывной снаряд: наносит урон по площади вокруг точки попадания.", "icon": "res://assets/future_tanks/PNG/Effects/Granade_Shell.png"},
-	{"id": 4, "name": "БОПС", "price": 4500, "desc": "Бронебойный оперенный снаряд: пробивает не более двух танков по одной линии.", "icon": "res://assets/future_tanks/PNG/Effects/Heavy_Shell.png"},
+	{"id": 4, "name": "БОПС", "price": 4500, "desc": "Бронебойный оперенный снаряд: пробивает два танка по одной линии. С вероятностью 50% поражает и третий.", "icon": "res://assets/future_tanks/PNG/Effects/Heavy_Shell.png"},
 	{"id": 5, "name": "Рикошет", "price": 3750, "desc": "Снаряд отскакивает от стен до двух раз. При каждом рикошете урон увеличивается на 6. Не взрывается.", "icon": "res://assets/future_tanks/PNG/Effects/Laser.png"}
 ]
 
@@ -384,7 +384,7 @@ func _update_ammo_ui():
 	if current_ammo_idx == 3:
 		_ammo_stats_label.text += "\nРАДИУС ВЗРЫВА: %s ед." % String.num(105.0 / PIXELS_PER_SHOP_UNIT, 2)
 	elif current_ammo_idx == 4:
-		_ammo_stats_label.text += "\nПРОБИТИЕ: ДО 2 ТАНКОВ"
+		_ammo_stats_label.text += "\nПРОБИТИЕ: ДО 3 ТАНКОВ (3-Й — 50%)"
 	elif current_ammo_idx == 5:
 		_ammo_stats_label.text += "\nРИКОШЕТЫ: 2"
 	for i in range(_ammo_catalog_buttons.size()):

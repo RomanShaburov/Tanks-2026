@@ -25,6 +25,12 @@ var _type_body: int = 1
 var _type_gun: int = 1
 var _color: int = 0
 var _invul_tween: Tween
+var _gun_damage_mult: float = 1.0
+const BLANK_SHOT_TEXTURES = [
+	preload("res://assets/future_tanks/PNG/Effects/Smoke_A.png"),
+	preload("res://assets/future_tanks/PNG/Effects/Smoke_B.png"),
+	preload("res://assets/future_tanks/PNG/Effects/Smoke_C.png"),
+]
 
 var _controls_inverted: bool = false
 var _inverse_timer: float = 0.0
@@ -63,6 +69,7 @@ func _ready():
 	_start_position = global_position
 	_load_all_data()
 	_setup_burn_particles()
+	_get_blank_shot_effect()
 
 	call_deferred("_connect_hud_controls")
 	_start_invulnerability(3.0)
@@ -226,6 +233,7 @@ func fire_touch():
 		return
 
 	var spawn_pos = _get_safe_bullet_spawn_pos()
+	var damage_multiplier = _gun_damage_mult * _base_damage_mult
 
 	if _type_bullet == RICOCHET:
 		if _ricochet_bullet_scene == null:
@@ -236,8 +244,8 @@ func fire_touch():
 		get_parent().add_child(rb)
 		var base_bullet_damage = 22
 		var splash_base = 14
-		var final_damage = int(base_bullet_damage * _base_damage_mult)
-		var final_splash = int(splash_base * _base_damage_mult)
+		var final_damage = int(base_bullet_damage * damage_multiplier)
+		var final_splash = int(splash_base * damage_multiplier)
 		rb.init(true, final_damage, final_splash, get_rid(), 2, false)
 	else:
 		var bullet = _bullet_scene.instantiate()
@@ -253,13 +261,31 @@ func fire_touch():
 			HE: base_bullet_damage = 30
 			BOPS: base_bullet_damage = 26
 
-		var final_damage = int(base_bullet_damage * _base_damage_mult)
+		var final_damage = int(base_bullet_damage * damage_multiplier)
 		bullet.init(_type_bullet, true, final_damage)
 
 	_finish_shot()
 
+func _get_blank_shot_effect() -> AnimatedSprite2D:
+	var effect = get_node_or_null("BlankShotAnimation") as AnimatedSprite2D
+	if effect == null:
+		effect = AnimatedSprite2D.new()
+		effect.name = "BlankShotAnimation"
+		effect.scale = Vector2(0.75, 0.75)
+		add_child(effect)
+	if effect.sprite_frames == null or not effect.sprite_frames.has_animation("Blank"):
+		var frames = SpriteFrames.new()
+		frames.add_animation("Blank")
+		frames.set_animation_loop("Blank", false)
+		frames.set_animation_speed("Blank", 12.0)
+		frames.add_frame("Blank", null)
+		for texture in BLANK_SHOT_TEXTURES: frames.add_frame("Blank", texture)
+		frames.add_frame("Blank", null)
+		effect.sprite_frames = frames
+	return effect
+
 func _finish_shot(blank_round: bool = false):
-	var effect = get_node_or_null("BlankShotAnimation" if blank_round else "ShotAnimation") as AnimatedSprite2D
+	var effect = _get_blank_shot_effect() if blank_round else get_node_or_null("ShotAnimation") as AnimatedSprite2D
 	if effect:
 		effect.global_position = _bullet_position.global_position
 		if blank_round: effect.global_rotation = _gun.global_rotation
@@ -481,7 +507,8 @@ func _update_stats():
 	var hp_bonus = 30 if _color == COLOR_GREEN else 5 if _color == COLOR_AZURE else 0
 	var speed_bonus = -15 if _color == COLOR_GREEN else 20 if _color == COLOR_AZURE else 0
 	_max_hp = hp_base + hp_bonus; _hp = _max_hp; _speed = speed_base + speed_bonus
-	_damage = int(30 * dmg_mod)
+	_gun_damage_mult = dmg_mod
+	_damage = int(30 * _gun_damage_mult)
 	_armor = clamp(armor_base + (0.1 if _color == COLOR_GREEN else -0.1 if _color == COLOR_AZURE else 0.0), -0.9, 0.9)
 	if _shoot_timer: _shoot_timer.wait_time = max(0.1, reload_base + (0.1 if _color == COLOR_GREEN else 0.05 if _color == COLOR_AZURE else 0.0))
 	health_changed.emit(_hp, _max_hp)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://mfxaskty4hrm"]
+[gd_scene load_steps=14 format=3 uid="uid://mfxaskty4hrm"]
 
 [ext_resource type="Texture2D" uid="uid://qe6yjbi5bg6s" path="res://assets/future_tanks/PNG/Weapon_Color_A/Gun_01.png" id="1"]
 [ext_resource type="AudioStream" uid="uid://dwnx2lsl0j4q8" path="res://assets/sounds/tracks_rattle_slow_01.mp3" id="2"]
@@ -11,9 +11,6 @@
 [ext_resource type="Texture2D" uid="uid://crvkhkltili1j" path="res://assets/future_tanks/PNG/Effects/Explosion_D.png" id="10"]
 [ext_resource type="Texture2D" uid="uid://cylnqnkimkyi8" path="res://assets/future_tanks/PNG/Effects/Explosion_E.png" id="11"]
 [ext_resource type="Texture2D" uid="uid://baagelqvgpq0e" path="res://assets/future_tanks/PNG/Effects/Explosion_F.png" id="12"]
-[ext_resource type="Texture2D" uid="uid://0ddo281uklvx" path="res://assets/future_tanks/PNG/Effects/Smoke_A.png" id="13_smoke_a"]
-[ext_resource type="Texture2D" uid="uid://dfa1orytjxb3" path="res://assets/future_tanks/PNG/Effects/Smoke_B.png" id="14_smoke_b"]
-[ext_resource type="Texture2D" uid="uid://q8sra1dob6f4" path="res://assets/future_tanks/PNG/Effects/Smoke_C.png" id="15_smoke_c"]
 
 [sub_resource type="CapsuleShape2D" id="1"]
 radius = 50.0
@@ -52,26 +49,6 @@ animations = [{
 "loop": false,
 "name": &"Fire",
 "speed": 25.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": null
-}, {
-"duration": 1.0,
-"texture": ExtResource("13_smoke_a")
-}, {
-"duration": 1.0,
-"texture": ExtResource("14_smoke_b")
-}, {
-"duration": 1.0,
-"texture": ExtResource("15_smoke_c")
-}, {
-"duration": 1.0,
-"texture": null
-}],
-"loop": false,
-"name": &"Blank",
-"speed": 12.0
 }]
 
 [node name="PlayerTank" type="CharacterBody2D"]
@@ -97,11 +74,6 @@ position = Vector2(0, -145)
 scale = Vector2(0.3, 0.3)
 sprite_frames = SubResource("2")
 animation = &"Fire"
-
-[node name="BlankShotAnimation" type="AnimatedSprite2D" parent="."]
-scale = Vector2(0.75, 0.75)
-sprite_frames = SubResource("2")
-animation = &"Blank"
 
 [node name="MovingSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2")

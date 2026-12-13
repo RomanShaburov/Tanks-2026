@@ -27,12 +27,14 @@ var _aoe_radius: float = 0.0
 var _aoe_damage_multiplier: float = 0.0
 var _hit_targets: Array = []
 var _bops_kills_this_shot: int = 0
+var _bops_tank_hits: int = 0
 
 const PLASMA: int = 0
 const MEDIUM: int = 1
 const LIGHT: int = 2
 const HE: int = 3
 const BOPS: int = 4
+const BOPS_THIRD_TARGET_CHANCE: float = 0.5
 
 func _ready():
 	_bullet_sprite = $BulletSprite
@@ -78,6 +80,7 @@ func _on_area_entered(_area):
 	pass
 
 func _on_body_entered(body):
+	if is_queued_for_deletion(): return
 	if pass_through_allies and not _is_player:
 		var ally = body
 		while ally:
@@ -113,12 +116,15 @@ func _on_body_entered(body):
 		if _is_player:
 			_hit_targets.append(body)
 			body.take_damage(_damage)
+			if _type_bullet == BOPS: _bops_tank_hits += 1
 			if _type_bullet == BOPS and body.is_queued_for_deletion():
 				_bops_kills_this_shot += 1
-				if _bops_kills_this_shot >= 2 and AchievementManager:
+				if _bops_kills_this_shot == 2 and AchievementManager:
 					AchievementManager.report("bops_double_kill")
 			if _type_bullet == BOPS and _pierce_left > 0:
 				_pierce_left -= 1
+			elif _type_bullet == BOPS and _bops_tank_hits == 2 and randf() < BOPS_THIRD_TARGET_CHANCE:
+				pass
 			else:
 				_explode(body)
 		return
@@ -171,6 +177,7 @@ func init(type_bullet: int, is_player: bool, damage: int = 0, ignored_rid: RID =
 	set_collision_mask_value(5, _is_player)
 	set_collision_mask_value(6, _is_player)
 	_damage = damage
+	_bops_tank_hits = 0
 	_ignored_body_rid = ignored_rid
 	_update_visuals_and_speed()
 	if custom_range > 0: _max_range = custom_range

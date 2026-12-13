@@ -1,10 +1,11 @@
 extends "res://scripts/EndlessMode.gd"
 
 @export_file("*.tscn") var test_map_path: String
+@export_range(1, 9999) var test_start_wave: int = 5
 
 func _start_next_wave():
 	if wave_number == 0:
-		wave_number = BOSS_WAVE_INTERVAL
+		wave_number = test_start_wave
 		_load_map(test_map_path)
 	else:
 		super._start_next_wave()

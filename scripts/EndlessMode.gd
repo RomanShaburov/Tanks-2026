@@ -1,8 +1,17 @@
 extends "res://scripts/Field.gd"
 
+const WAVE_RULES = preload("res://scripts/Levels/EndlessWaveRules.gd")
+var _special_wave: String = ""
+var _last_special_wave: String = ""
+var _special_wave_number: int = -1
+var _terrain_tilemap: TileMapLayer
+var _terrain_revision: int = 0
+
 const BASE_WAVE_POINTS := 100.0
 const WAVE_POINTS_GROWTH := 25.0
 const SPAWN_TICK_INTERVAL := 1.0
+const MAX_FAILED_SPAWN_TICKS := 6
+var _failed_spawn_ticks: int = 0
 const INTERMISSION_TIME := 6.0
 const BOSS_WAVE_INTERVAL := 5
 const WAVE_MONEY_BASE := 50
@@ -15,6 +24,7 @@ const ENEMY_POOL := [
 	{"res": "res://resources/enemies/enemy_triple.tres", "cost": 32.0, "min_wave": 4},
 	{"res": "res://resources/enemies/enemy_scout.tres", "cost": 24.0, "min_wave": 6},
 	{"res": "res://resources/enemies/enemy_kamikaze.tres", "cost": 25.0, "min_wave": 8},
+	{"res": "res://resources/enemies/enemy_defender.tres", "cost": 50.0, "min_wave": 10},
 ]
 
 const REGULAR_MAPS := [
@@ -76,6 +86,8 @@ func _ready():
 	_start_next_wave()
 
 func _start_next_wave():
+	_special_wave = ""
+	_terrain_revision += 1
 	wave_number += 1
 
 	var is_boss_wave = (wave_number % BOSS_WAVE_INTERVAL == 0)
@@ -124,6 +136,8 @@ func _load_map(path: String):
 		add_child(_current_map_node)
 		move_child(_current_map_node, 0)
 
+	_terrain_tilemap = _current_map_node.get_node_or_null("TileMapLayer") as TileMapLayer
+	_terrain_revision += 1
 	_spawn_points.clear()
 	var spawn_root = _current_map_node.get_node_or_null("EnemySpawnPoints")
 	if spawn_root:
@@ -139,6 +153,7 @@ func _load_map(path: String):
 		var start_pos = _current_map_node.get_node_or_null("PlayerStart")
 		if start_pos:
 			player.global_position = start_pos.global_position
+			player._start_position = start_pos.global_position
 		if cam:
 			cam.reset_smoothing()
 			cam.force_update_scroll()
@@ -151,17 +166,33 @@ func _load_map(path: String):
 	_begin_wave_logic()
 
 func _begin_wave_logic():
+	_failed_spawn_ticks = 0
 	_update_wave_music()
-
-	if AchievementManager:
-		AchievementManager.report("endless_wave", wave_number)
 
 	_wave_points_left = BASE_WAVE_POINTS + (wave_number - 1) * WAVE_POINTS_GROWTH
 	_wave_in_progress = true
+	_prepare_special_wave()
 	_update_wave_hud()
 
 	# Босс уже стоит на своей карте; обычные враги спавнятся, только если на карте есть точки спавна
 	_spawn_timer.start()
+
+func _prepare_special_wave():
+	# Re-loading an arena for a blocked spawn must not re-roll the same wave.
+	if _special_wave_number == wave_number: return
+	_special_wave_number = wave_number
+	_special_wave = WAVE_RULES.choose(wave_number, _last_special_wave)
+	_terrain_revision += 1
+	if _special_wave.is_empty(): return
+	_last_special_wave = _special_wave
+	var definition: Dictionary = WAVE_RULES.SPECIALS[_special_wave]
+	AchievementManager.show_wave_notice(definition.name, definition.desc, self, wave_number)
+
+func has_soft_ground() -> bool:
+	return _wave_in_progress and _special_wave == "soft_ground"
+
+func has_emp_interference() -> bool:
+	return _wave_in_progress and _special_wave == "emp_interference"
 
 func _setup_transition_overlay():
 	var canvas = CanvasLayer.new()
@@ -183,18 +214,33 @@ func _fade_screen(out: bool):
 	await _transition_tween.finished
 
 func _on_spawn_tick():
+	var navigation_map = get_world_2d().get_navigation_map()
+	# Navigation can still be synchronizing after a map change; this is not a failed spawn.
+	if not NavigationServer2D.map_get_regions(navigation_map).is_empty() and NavigationServer2D.map_get_iteration_id(navigation_map) == 0:
+		return
 	if _wave_points_left <= 0 or _spawn_points.is_empty():
 		_spawn_timer.stop()
 		return
 
-	var candidates = ENEMY_POOL.filter(func(e): return wave_number >= e.min_wave and e.cost <= _wave_points_left)
+	var candidates = WAVE_RULES.candidates(ENEMY_POOL, wave_number, _wave_points_left, _special_wave)
 	if candidates.is_empty():
 		_spawn_timer.stop()
 		return
 
-	var pick = candidates[randi() % candidates.size()]
+	var pick = WAVE_RULES.pick(candidates, _special_wave, wave_number)
 	if _spawn_from_resource(pick.res):
 		_wave_points_left -= pick.cost
+		_failed_spawn_ticks = 0
+	else:
+		_failed_spawn_ticks += 1
+		if _failed_spawn_ticks >= MAX_FAILED_SPAWN_TICKS:
+			_failed_spawn_ticks = 0
+			# Existing enemies may be occupying spawn areas: let the fight continue.
+			if _count_all_enemies() == 0:
+				_spawn_timer.stop()
+				_wave_in_progress = false
+				# Recover automatically on another arena, without advancing or rewarding the wave.
+				_switch_to_random_map()
 
 func _spawn_from_resource(path: String) -> bool:
 	if _spawn_points.is_empty():
@@ -206,6 +252,8 @@ func _spawn_from_resource(path: String) -> bool:
 
 	var pos = _get_safe_spawn_pos(marker.global_position)
 	if pos == Vector2.ZERO:
+		pos = _get_fallback_spawn_pos()
+	if pos == Vector2.ZERO:
 		return false
 
 	var data = load(path)
@@ -213,12 +261,35 @@ func _spawn_from_resource(path: String) -> bool:
 
 	if data and data.get("enemy_type") == 9: # KAMIKAZE
 		scene_to_use = load("res://scenes/Tank/KamikazeEnemy.tscn")
+	elif data and data.get("enemy_type") == 10: # DEFENDER
+		scene_to_use = load("res://scenes/Tank/BossDefender.tscn")
 
 	var enemy = scene_to_use.instantiate()
 	enemy.enemy_data = data
 	enemy.global_position = pos
 	add_child(enemy)
 	return true
+
+func _get_fallback_spawn_pos() -> Vector2:
+	# Check every marker, including deterministic rings beyond the normal spawn radius.
+	var navigation_map = get_world_2d().get_navigation_map()
+	var player = get_tree().get_first_node_in_group("players")
+	for marker in _spawn_points:
+		if not is_instance_valid(marker): continue
+		for radius in [0.0, 250.0, 450.0, 650.0]:
+			for direction in range(12):
+				var candidate = marker.global_position + Vector2.RIGHT.rotated(TAU * direction / 12.0) * radius
+				var pos = NavigationServer2D.map_get_closest_point(navigation_map, candidate)
+				if pos.distance_to(candidate) > 80.0: continue
+				if is_instance_valid(player) and pos.distance_to(player.global_position) < 250.0: continue
+				if _is_pos_on_nav_mesh(pos) and _is_pos_safe(pos): return pos
+	# Last resort: search the whole navigable area, avoiding the player and obstacles.
+	for attempt in range(40):
+		var pos = NavigationServer2D.map_get_random_point(navigation_map, 1, true)
+		if pos == Vector2.ZERO: continue
+		if is_instance_valid(player) and pos.distance_to(player.global_position) < 400.0: continue
+		if _is_pos_safe(pos): return pos
+	return Vector2.ZERO
 
 func _get_safe_spawn_pos(origin: Vector2) -> Vector2:
 	for attempts in range(30):
@@ -252,11 +323,16 @@ func _check_wave_cleared():
 	if _count_all_enemies() > 0: return
 
 	_wave_in_progress = false
+	_terrain_revision += 1
+	if wave_number % BOSS_WAVE_INTERVAL == 0:
+		_reward_boss_life()
+	if AchievementManager:
+		AchievementManager.report("endless_wave", wave_number)
 	var players = get_tree().get_nodes_in_group("players")
 	if players.size() > 0 and players[0].has_method("add_money"):
 		players[0].add_money(WAVE_MONEY_BASE + wave_number * WAVE_MONEY_PER_WAVE)
 
-	get_tree().create_timer(INTERMISSION_TIME).timeout.connect(_start_next_wave)
+	get_tree().create_timer(INTERMISSION_TIME, false).timeout.connect(_start_next_wave)
 
 func _update_wave_music():
 	var am = get_node_or_null("/root/AudioManager")
@@ -307,7 +383,7 @@ func _show_endless_game_over_screen():
 	canvas.add_child(center)
 
 	var panel = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(480, 0)
+	panel.custom_minimum_size = Vector2(600, 0)
 	center.add_child(panel)
 
 	var style = StyleBoxFlat.new()
@@ -346,12 +422,12 @@ func _show_endless_game_over_screen():
 	vbox.add_child(btn_container)
 
 	var style_btn = func(btn: Button):
-		btn.custom_minimum_size = Vector2(0, 56)
+		btn.custom_minimum_size = Vector2(0, 84)
 		var btn_style = StyleBoxFlat.new()
 		btn_style.bg_color = Color(0.2, 0.22, 0.2)
 		btn_style.set_corner_radius_all(12)
 		btn.add_theme_stylebox_override("normal", btn_style)
-		btn.add_theme_font_size_override("font_size", 24)
+		btn.add_theme_font_size_override("font_size", 28)
 
 	var btn_retry = Button.new()
 	btn_retry.text = "ИГРАТЬ СНОВА"

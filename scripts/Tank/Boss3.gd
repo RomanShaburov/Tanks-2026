@@ -299,7 +299,7 @@ func _enter_phase2():
 		var tw := create_tween()
 		tw.tween_property(_body, "self_modulate", Color(1.5, 0.32, 0.08, 1.0), 0.45)
 
-	await get_tree().create_timer(0.85).timeout
+	await get_tree().create_timer(0.85, false).timeout
 	if not is_instance_valid(self) or is_queued_for_deletion(): return
 
 	_apply_phase2_stats()

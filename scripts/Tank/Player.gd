@@ -166,6 +166,12 @@ func _load_all_data():
 func get_current_health() -> int: return _hp
 func get_max_health() -> int: return _max_hp
 func get_lives() -> int: return _lives
+
+func add_life():
+	if _lives <= 0 or _lives >= 99: return
+	_lives += 1
+	lives_changed.emit(_lives)
+
 func get_money() -> int: return _money
 
 func use_move_vector(move_vector: Vector2):
@@ -175,7 +181,7 @@ func is_ram_stunned() -> bool:
 	return _ram_stun_left > 0.0
 
 func get_movement_speed() -> float:
-	return _speed * lerpf(1.0, 1.0 / 1.5, clampf(_ram_stun_left / RAM_STUN_DURATION, 0.0, 1.0))
+	return _speed * _get_terrain_speed_multiplier() * lerpf(1.0, 1.0 / 1.5, clampf(_ram_stun_left / RAM_STUN_DURATION, 0.0, 1.0))
 
 func receive_ram_hit(direction: Vector2, damage: int):
 	var previous_lives = _lives
@@ -407,7 +413,8 @@ func take_damage(damage: int, ignore_invul: bool = false):
 	health_changed.emit(_hp, _max_hp)
 
 	# Даем инвул только если урон существенный и это НЕ горение
-	if _hp > 0 and damage > 10 and not ignore_invul:
+	var emp_interference = is_instance_valid(_endless_terrain_controller) and _endless_terrain_controller.has_emp_interference()
+	if _hp > 0 and damage > 10 and not ignore_invul and not emp_interference:
 		_start_invulnerability(1.0)
 
 func _destroy():
@@ -436,7 +443,7 @@ func _start_invulnerability(duration: float):
 	_invul_tween = create_tween().set_loops()
 	_invul_tween.tween_property(self, "modulate:a", 0.3, 0.2)
 	_invul_tween.tween_property(self, "modulate:a", 1.0, 0.2)
-	get_tree().create_timer(duration).timeout.connect(func():
+	get_tree().create_timer(duration, false).timeout.connect(func():
 		_is_invulnerable = false; if _invul_tween: _invul_tween.kill()
 		modulate.a = 1.0
 	)

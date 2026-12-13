@@ -1,6 +1,7 @@
 extends Node
 
 signal achievement_unlocked(id: String)
+signal notification_visibility_changed(visible: bool)
 
 const RANK_COLORS := {
 	"bronze": Color("cd7f32"),
@@ -160,91 +161,159 @@ func _check_platinum():
 		if not is_unlocked(ach.id): return
 	_unlock("platinum")
 
-# region Toast UI
+# region Shared notifications
+var _active_notice: MarginContainer
+var _active_notice_data: Dictionary = {}
+var _toast_tween: Tween
+var _toast_closing: bool = false
 
 func _queue_toast(id: String):
-	_toast_queue.append(id)
-	if not _toast_active:
-		_process_toast_queue()
+	var definition = _get_definition(id)
+	if not definition: return
+	_enqueue_notice({
+		"heading": "ДОСТИЖЕНИЕ — " + str(RANK_NAMES.get(definition.rank, "")),
+		"name": definition.name,
+		"desc": definition.desc,
+		"color": RANK_COLORS.get(definition.rank, Color.WHITE),
+		"duration": TOAST_VISIBLE_TIME,
+	})
+
+func show_wave_notice(title: String, description: String, controller: Node, wave: int):
+	_enqueue_notice({
+		"heading": "ОСОБАЯ ВОЛНА " + str(wave),
+		"name": title,
+		"desc": description,
+		"color": Color(0.74, 0.82, 0.56),
+		"duration": 6.0,
+		"scope": weakref(controller),
+		"wave": wave,
+	})
+
+func _enqueue_notice(notice: Dictionary):
+	_toast_queue.append(notice)
+	if not _toast_active: _process_toast_queue()
+
+func _notice_is_current(notice: Dictionary) -> bool:
+	if not notice.has("scope"): return true
+	var controller = notice.scope.get_ref()
+	return is_instance_valid(controller) and not controller.is_queued_for_deletion() and controller.wave_number == notice.wave and controller._wave_in_progress
+
+func _process(_delta):
+	if _toast_active and not _toast_closing and not _notice_is_current(_active_notice_data):
+		_dismiss_notice()
 
 func _process_toast_queue():
-	if _toast_queue.is_empty():
-		_toast_active = false
+	if _toast_active: return
+	if not is_instance_valid(_toast_layer) or not _toast_layer.is_inside_tree():
+		_process_toast_queue.call_deferred()
 		return
-	_toast_active = true
-	var id = _toast_queue.pop_front()
-	_show_toast(id)
+	while not _toast_queue.is_empty():
+		var notice: Dictionary = _toast_queue.pop_front()
+		if not _notice_is_current(notice): continue
+		_toast_active = true
+		_active_notice_data = notice
+		_present_notice(notice)
+		return
+	_active_notice_data = {}
 
 func _show_toast(id: String):
-	var ach = _get_definition(id)
-	if not ach or not is_instance_valid(_toast_layer):
-		_process_toast_queue()
-		return
+	_queue_toast(id)
 
-	var rank_color = RANK_COLORS.get(ach.rank, Color.WHITE)
+func _present_notice(notice: Dictionary):
+	var rank_color: Color = notice.color
 	var font = load(TOAST_FONT_PATH)
-
+	var width = minf(540.0, get_viewport().get_visible_rect().size.x - 32.0)
 	var margin = MarginContainer.new()
+	margin.name = "Notification"
 	margin.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	margin.offset_left = -400.0; margin.offset_top = 20.0; margin.offset_right = -20.0; margin.offset_bottom = 135.0
+	margin.offset_left = -width - 16.0
+	margin.offset_top = 20.0
+	margin.offset_right = -16.0
+	margin.offset_bottom = 180.0
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast_layer.add_child(margin)
+	_active_notice = margin
+	_toast_closing = false
+	notification_visibility_changed.emit(true)
 
-	var panel = PanelContainer.new()
+	var panel = preload("res://scripts/MenuScripts/ToastCard.gd").new()
+	panel.name = "Card"
 	margin.add_child(panel)
-
+	panel.dismiss_requested.connect(_dismiss_notice)
 	var style = StyleBoxFlat.new()
 	style.bg_color = Color(0.1, 0.11, 0.1, 0.96)
 	style.set_border_width_all(3)
 	style.border_color = rank_color
 	style.set_corner_radius_all(14)
-	style.set_content_margin_all(14)
+	style.set_content_margin_all(18)
 	panel.add_theme_stylebox_override("panel", style)
-
-	var hbox = HBoxContainer.new(); hbox.add_theme_constant_override("separation", 12); panel.add_child(hbox)
-
-	var rank_strip = ColorRect.new()
-	rank_strip.color = rank_color
-	rank_strip.custom_minimum_size = Vector2(6, 0)
-	hbox.add_child(rank_strip)
-
-	var vbox = VBoxContainer.new(); vbox.add_theme_constant_override("separation", 2); hbox.add_child(vbox)
-
-	var rank_label = Label.new()
-	rank_label.text = "ДОСТИЖЕНИЕ · " + RANK_NAMES.get(ach.rank, "")
-	rank_label.add_theme_font_size_override("font_size", 14)
-	rank_label.add_theme_color_override("font_color", rank_color)
-	rank_label.add_theme_font_override("font", font)
-	vbox.add_child(rank_label)
-
-	var name_label = Label.new()
-	name_label.text = ach.name
-	name_label.add_theme_font_size_override("font_size", 22)
-	name_label.add_theme_color_override("font_color", Color(0.94, 0.96, 0.92))
-	name_label.add_theme_font_override("font", font)
-	vbox.add_child(name_label)
-
-	var desc_label = Label.new()
-	desc_label.text = ach.desc
-	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_label.add_theme_font_size_override("font_size", 14)
-	desc_label.add_theme_color_override("font_color", Color(0.75, 0.78, 0.72))
-	vbox.add_child(desc_label)
-
+	var hbox = HBoxContainer.new()
+	hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hbox.add_theme_constant_override("separation", 12)
+	panel.add_child(hbox)
+	var strip = ColorRect.new()
+	strip.color = rank_color
+	strip.custom_minimum_size = Vector2(6, 0)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hbox.add_child(strip)
+	var vbox = VBoxContainer.new()
+	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.add_theme_constant_override("separation", 6)
+	hbox.add_child(vbox)
+	for item in [[notice.heading, 18, rank_color], [notice.name, 28, Color(0.94, 0.96, 0.92)], [notice.desc, 18, Color(0.75, 0.78, 0.72)]]:
+		var label = Label.new()
+		label.text = item[0]
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.add_theme_font_size_override("font_size", item[1])
+		label.add_theme_color_override("font_color", item[2])
+		if item[1] != 18 or item[0] == notice.heading: label.add_theme_font_override("font", font)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if notice.has("scope") and item[0] == notice.name:
+			var title_margin = MarginContainer.new()
+			title_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			title_margin.add_theme_constant_override("margin_top", 12)
+			vbox.add_child(title_margin)
+			title_margin.add_child(label)
+		else:
+			vbox.add_child(label)
+	var close = Button.new()
+	close.name = "Close"
+	close.text = "×"
+	close.tooltip_text = "Закрыть уведомление"
+	close.custom_minimum_size = Vector2(48, 48)
+	close.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	close.add_theme_font_size_override("font_size", 28)
+	var close_style = StyleBoxFlat.new()
+	close_style.bg_color = Color(0.18, 0.22, 0.18)
+	close_style.set_corner_radius_all(8)
+	close.add_theme_stylebox_override("normal", close_style)
+	close.add_theme_stylebox_override("hover", close_style)
+	close.add_theme_stylebox_override("pressed", close_style)
+	hbox.add_child(close)
+	close.pressed.connect(panel.dismiss)
 	margin.modulate.a = 0.0
-	var start_offset = margin.offset_right
-	margin.offset_left -= 60.0; margin.offset_right -= 60.0
+	_toast_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	_toast_tween.tween_property(margin, "modulate:a", 1.0, 0.2)
+	_toast_tween.tween_interval(float(notice.duration))
+	_toast_tween.tween_callback(_dismiss_notice)
 
-	var tween_in = create_tween()
-	tween_in.set_parallel(true)
-	tween_in.tween_property(margin, "modulate:a", 1.0, 0.3)
-	tween_in.tween_property(margin, "offset_right", start_offset, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween_in.tween_property(margin, "offset_left", start_offset - 380.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween_in.chain().tween_interval(TOAST_VISIBLE_TIME)
-	tween_in.chain().tween_property(margin, "modulate:a", 0.0, 0.4)
-	tween_in.finished.connect(func():
-		margin.queue_free()
-		_process_toast_queue()
+func _dismiss_notice():
+	if _toast_closing or not is_instance_valid(_active_notice): return
+	_toast_closing = true
+	if _toast_tween and _toast_tween.is_running(): _toast_tween.kill()
+	var notice = _active_notice
+	_toast_tween = create_tween()
+	_toast_tween.tween_property(notice, "modulate:a", 0.0, 0.15)
+	_toast_tween.tween_callback(func():
+		if is_instance_valid(notice):
+			notice.hide()
+			notice.queue_free()
+		_active_notice = null
+		_active_notice_data = {}
+		_toast_closing = false
+		_toast_active = false
+		notification_visibility_changed.emit(false)
+		_process_toast_queue.call_deferred()
 	)
-
 # endregion

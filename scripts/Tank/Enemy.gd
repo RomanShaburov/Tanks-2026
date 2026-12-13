@@ -290,7 +290,7 @@ func _aim_gun(delta: float):
 
 func _move_enemy(delta: float):
 	_speed_limit_mult = 1.0
-	var current_speed = _chase_speed if (_current_state == State.CHASE or _type_enemy == TypeEnemy.SCOUT) else _patrol_speed
+	var current_speed = (_chase_speed if (_current_state == State.CHASE or _type_enemy == TypeEnemy.SCOUT) else _patrol_speed) * _get_terrain_speed_multiplier()
 	if _nav2d == null or _type_enemy == TypeEnemy.STATIONARY or _type_enemy == TypeEnemy.ARTILLERY or current_speed <= 0:
 		velocity = velocity.move_toward(Vector2.ZERO, delta * 600.0); return
 
@@ -329,7 +329,7 @@ func _move_enemy(delta: float):
 
 # УПРОЩЕННОЕ ДВИЖЕНИЕ ДЛЯ ТЕХ, КТО ЗА ЭКРАНОМ
 func _move_enemy_simple(delta: float):
-	var current_speed = _chase_speed if (_current_state == State.CHASE or _type_enemy == TypeEnemy.SCOUT) else _patrol_speed
+	var current_speed = (_chase_speed if (_current_state == State.CHASE or _type_enemy == TypeEnemy.SCOUT) else _patrol_speed) * _get_terrain_speed_multiplier()
 	if _nav2d == null or current_speed <= 0:
 		velocity = velocity.move_toward(Vector2.ZERO, delta * 600.0); return
 	var nav_dir = Vector2.ZERO
@@ -518,6 +518,7 @@ func _fire_at_pos(pos: Vector2):
 			var b = _bullet_scene.instantiate(); b.global_position = _bullet_position.global_position; b.global_rotation = a + off; get_parent().add_child(b); b.init(1, false, _damage, get_rid(), bullet_range)
 	else:
 		var b = _bullet_scene.instantiate(); b.global_position = _bullet_position.global_position; b.global_rotation = a + randf_range(-_spread, _spread); get_parent().add_child(b); b.init(2 if _type_enemy == TypeEnemy.STATIONARY else 0, false, _damage, get_rid(), bullet_range)
+		b.pass_through_allies = (_type_enemy == TypeEnemy.DEFENDER)
 	if _shot_flash: _shot_flash.play("Fire")
 	_shoot_timer.start()
 

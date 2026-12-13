@@ -18,6 +18,7 @@ var _type_bullet: int
 var _bullet_sprite: Sprite2D
 var _damage: int = 0
 var _is_player: bool = false
+var pass_through_allies: bool = false
 var _traveled_distance: float = 0.0
 var _max_range: float = 1000.0
 var _ignored_body_rid: RID
@@ -77,6 +78,12 @@ func _on_area_entered(_area):
 	pass
 
 func _on_body_entered(body):
+	if pass_through_allies and not _is_player:
+		var ally = body
+		while ally:
+			if ally is Enemy or ally.is_in_group("enemy_installations") or (ally is Base and ally.type_base == 1):
+				return
+			ally = ally.get_parent()
 	if body in _hit_targets: return
 	if _ignored_body_rid.is_valid() and body.get_rid() == _ignored_body_rid: return
 	if body.has_method("reflect_player_projectile"):

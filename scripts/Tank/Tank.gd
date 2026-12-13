@@ -32,7 +32,34 @@ var _base_armor_bonus: float = 0.0
 var _base_rof_mult: float = 1.0
 # endregion
 
+var _endless_terrain_controller: Node
+var _terrain_cached_layer_id: int = 0
+var _terrain_cached_cell := Vector2i(2147483647, 2147483647)
+var _terrain_cached_revision: int = -1
+var _terrain_cached_factor: float = 1.0
+
+func _get_terrain_speed_multiplier() -> float:
+	if not is_instance_valid(_endless_terrain_controller) or not _endless_terrain_controller.has_soft_ground():
+		return 1.0
+	var layer = _endless_terrain_controller._terrain_tilemap as TileMapLayer
+	if not is_instance_valid(layer): return 1.0
+	var cell = layer.local_to_map(layer.to_local(global_position))
+	var revision: int = _endless_terrain_controller._terrain_revision
+	if cell != _terrain_cached_cell or layer.get_instance_id() != _terrain_cached_layer_id or revision != _terrain_cached_revision:
+		_terrain_cached_cell = cell
+		_terrain_cached_layer_id = layer.get_instance_id()
+		_terrain_cached_revision = revision
+		var tile = layer.get_cell_tile_data(cell)
+		_terrain_cached_factor = 1.0 if tile == null or bool(tile.get_custom_data("is_road")) else 0.75
+	return _terrain_cached_factor
+
 func _init_base_tank():
+	var ancestor = get_parent()
+	while ancestor:
+		if ancestor.has_method("has_soft_ground"):
+			_endless_terrain_controller = ancestor
+			break
+		ancestor = ancestor.get_parent()
 	_bullet_scene = load("res://scenes/Tank/Bullet.tscn")
 	_body = get_node_or_null("BodyTank")
 	_gun = get_node_or_null("BodyTank/Gun")

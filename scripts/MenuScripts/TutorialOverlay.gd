@@ -172,6 +172,8 @@ func _on_prev_pressed():
 		_update_ui()
 
 func _on_skip_pressed():
+	if SaveManager.current_level == 1:
+		AchievementManager.report("tutorial_skipped")
 	_finish_tutorial()
 
 func _finish_tutorial():

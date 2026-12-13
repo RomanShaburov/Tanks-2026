@@ -553,6 +553,7 @@ func _on_base_tab_pressed(): _switch_tab("base")
 func _on_ammo_tab_pressed(): _switch_tab("ammo")
 
 func _handle_buy(category: String, id: int, price: int, stat_name: String):
+	SaveManager.begin_save_batch()
 	var owned = SaveManager.is_purchased(category, id) or price == 0
 	if owned:
 		SaveManager.set_player_stat(stat_name, id)
@@ -563,6 +564,7 @@ func _handle_buy(category: String, id: int, price: int, stat_name: String):
 		SaveManager.set_player_stat(stat_name, id)
 		PycoLog.log_event_by_type("shop_purchase", {"category": category, "id": id, "price": price})
 	SaveManager.save_game()
+	SaveManager.end_save_batch()
 	update_ui()
 
 # Танк - сигналы
@@ -581,12 +583,14 @@ func _on_buy_ammo_pressed():
 	if owned:
 		update_ui()
 		return
+	SaveManager.begin_save_batch()
 	if money >= price:
 		money -= price
 		SaveManager.save_data["money"] = money
 		SaveManager.add_purchased("ammo_types", current_ammo_idx)
 		PycoLog.log_event_by_type("shop_purchase", {"category": "ammo_types", "id": current_ammo_idx, "price": price})
 	SaveManager.save_game()
+	SaveManager.end_save_batch()
 	update_ui()
 func _on_ammo_left_pressed(): current_ammo_idx = (current_ammo_idx - 1 + ammo_types.size()) % ammo_types.size(); update_ui()
 func _on_ammo_right_pressed(): current_ammo_idx = (current_ammo_idx + 1) % ammo_types.size(); update_ui()
@@ -594,6 +598,7 @@ func _on_equip_to_slot(slot_idx: int):
 	var owned = SaveManager.is_purchased("ammo_types", current_ammo_idx) or ammo_types[current_ammo_idx].price == 0
 	if not owned:
 		return
+	SaveManager.begin_save_batch()
 	# Если снаряд уже в другом слоте — меняем местами
 	var existing_slot = ammo_loadout_slots.find(current_ammo_idx)
 	if existing_slot != -1 and existing_slot != slot_idx:
@@ -603,6 +608,7 @@ func _on_equip_to_slot(slot_idx: int):
 	SaveManager.set_player_stat("ammo_slot_1", ammo_loadout_slots[1])
 	SaveManager.set_player_stat("ammo_slot_2", ammo_loadout_slots[2])
 	SaveManager.save_game()
+	SaveManager.end_save_batch()
 	update_ui()
 
 # Штаб - сигналы

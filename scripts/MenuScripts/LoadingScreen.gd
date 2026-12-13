@@ -11,6 +11,9 @@ var _progress = []
 var _use_sub_threads = true
 var _is_loaded = false
 var _is_boss_level = false
+var _target_level: int = 0
+var _retry_button: Button
+var _menu_button: Button
 
 func _ready():
 	_target_path = LoadingManager.get_target_path()
@@ -19,17 +22,18 @@ func _ready():
 		get_tree().change_scene_to_file("res://scenes/MenuScenes/Menu.tscn")
 		return
 
-	# Определяем, уровень ли это с боссом (каждая пятая миссия).
-	var lvl = SaveManager.current_level if SaveManager else 1
-	_is_boss_level = (lvl % 5 == 0)
-
-	ResourceLoader.load_threaded_request(_target_path, "", _use_sub_threads)
+	# Determine boss presentation from the destination, never the previous mission.
+	if _target_path.begins_with("res://scenes/Levels/Level_"):
+		_target_level = _target_path.get_file().get_basename().trim_prefix("Level_").to_int()
+	_is_boss_level = _target_level > 0 and _target_level % 5 == 0
 
 	if start_button:
 		start_button.visible = false
 		start_button.pressed.connect(_on_start_pressed)
 
 	_setup_ui()
+	_setup_recovery_buttons()
+	_request_loading()
 
 func _setup_ui():
 	var normal_tips = [
@@ -118,7 +122,7 @@ func _process(_delta):
 			if progress_bar: progress_bar.value = 100
 
 			if _is_boss_level:
-				var lvl = SaveManager.current_level if SaveManager else 5
+				var lvl = _target_level
 				var boss_name = "ПРИЗЫВАТЕЛЬ"
 				if lvl == 10:
 					boss_name = "РИКОШЕТИР"
@@ -138,10 +142,10 @@ func _process(_delta):
 				_on_start_pressed()
 
 		2: # FAILED
-			status_label.text = "ОШИБКА ЗАГРУЗКИ"
+			_show_loading_error("ОШИБКА ЗАГРУЗКИ")
 
 		0: # INVALID
-			status_label.text = "РЕСУРС НЕ НАЙДЕН"
+			_show_loading_error("РЕСУРС НЕ НАЙДЕН")
 
 func _show_start_button():
 	if start_button:
@@ -153,4 +157,56 @@ func _show_start_button():
 func _on_start_pressed():
 	var new_scene = ResourceLoader.load_threaded_get(_target_path)
 	if new_scene:
-		get_tree().change_scene_to_packed(new_scene)
+		if not new_scene is PackedScene or get_tree().change_scene_to_packed(new_scene) != OK:
+			_show_loading_error("НЕ УДАЛОСЬ ОТКРЫТЬ УРОВЕН")
+	else:
+		_show_loading_error("ОШИБКА ЗАГРУЗКИ")
+
+func _setup_recovery_buttons():
+	_menu_button = _make_recovery_button("В МЕНЮ")
+	_menu_button.name = "MenuButton"
+	_menu_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_menu_button.offset_left = 24
+	_menu_button.offset_right = 264
+	_menu_button.offset_top = -104
+	_menu_button.offset_bottom = -24
+	_menu_button.pressed.connect(func():
+		get_tree().paused = false
+		get_tree().change_scene_to_file("res://scenes/MenuScenes/Menu.tscn")
+	)
+	_retry_button = _make_recovery_button("ПОВТОРИТЬ")
+	_retry_button.name = "RetryButton"
+	_retry_button.visible = false
+	start_button.get_parent().add_child(_retry_button)
+	_retry_button.pressed.connect(_request_loading)
+
+func _make_recovery_button(title: String) -> Button:
+	var button = Button.new()
+	button.text = title
+	button.custom_minimum_size = Vector2(240, 80)
+	button.add_theme_font_override("font", start_button.get_theme_font("font"))
+	button.add_theme_font_size_override("font_size", 26)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		button.add_theme_stylebox_override(state, start_button.get_theme_stylebox(state).duplicate())
+	if title == "В МЕНЮ": add_child(button)
+	return button
+
+func _request_loading():
+	_is_loaded = false
+	_progress.clear()
+	start_button.visible = false
+	_retry_button.visible = false
+	progress_bar.value = 0
+	status_label.text = "ПОДГОТОВКА..."
+	status_label.remove_theme_color_override("font_color")
+	if not ResourceLoader.exists(_target_path):
+		_show_loading_error("РЕСУРС НЕ НАЙДЕН")
+		return
+	if ResourceLoader.load_threaded_request(_target_path, "", _use_sub_threads) != OK:
+		_show_loading_error("ОШИБКА ЗАГРУЗКИ")
+
+func _show_loading_error(message: String):
+	_is_loaded = true
+	status_label.text = message
+	start_button.visible = false
+	_retry_button.visible = true

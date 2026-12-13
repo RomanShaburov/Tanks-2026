@@ -103,9 +103,9 @@ func _activate_phase2():
 	tween.tween_property(self, "rotation_degrees", rotation_degrees + 720, 2.0).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN_OUT)
 
 	for i in range(3):
-		get_tree().create_timer(i * 0.4).timeout.connect(_spawn_independent_minion)
+		get_tree().create_timer(i * 0.4, false).timeout.connect(_spawn_independent_minion)
 
-	get_tree().create_timer(2.0).timeout.connect(func(): _is_transforming = false)
+	get_tree().create_timer(2.0, false).timeout.connect(func(): _is_transforming = false)
 
 func _fire_at_pos(pos: Vector2):
 	if _is_transforming or _shoot_timer.time_left > 0: return

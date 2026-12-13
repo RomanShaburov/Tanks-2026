@@ -65,7 +65,7 @@ func _is_collider_player(collider) -> bool:
 func _move_towards_target(delta):
 	if _nav2d == null: return
 
-	var current_speed = _chase_speed 
+	var current_speed = _chase_speed * _get_terrain_speed_multiplier()
 	var nav_dir = Vector2.ZERO
 	
 	if not _nav2d.is_navigation_finished():

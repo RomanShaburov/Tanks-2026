@@ -118,12 +118,12 @@ func _start_transformation():
 		tween.tween_property(_gun, "rotation_degrees", 1080, duration).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN_OUT)
 
 	for i in range(shots):
-		get_tree().create_timer(i * (duration/shots)).timeout.connect(func():
+		get_tree().create_timer(i * (duration/shots), false).timeout.connect(func():
 			if not is_instance_valid(self) or is_queued_for_deletion(): return
 			_fire_burst(i * angle_step)
 		)
 
-	await get_tree().create_timer(duration).timeout
+	await get_tree().create_timer(duration, false).timeout
 	if is_instance_valid(self) and not is_queued_for_deletion():
 		_finish_transformation()
 

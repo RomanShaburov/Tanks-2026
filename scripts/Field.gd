@@ -150,9 +150,17 @@ func _count_all_enemies() -> int:
 		if is_instance_valid(enemy) and not enemy.is_queued_for_deletion(): count += 1
 	return count
 
+func _reward_boss_life():
+	var player = get_tree().get_first_node_in_group("players")
+	if is_instance_valid(player) and player.has_method("add_life"):
+		player.add_life()
+
 func _show_game_over_screen(is_victory: bool, reason: String = ""):
 	if get_tree().paused: return
 	get_tree().paused = true
+
+	if is_victory and current_level % 5 == 0:
+		_reward_boss_life()
 
 	if is_victory and SaveManager: SaveManager.unlock_level(current_level + 1)
 	if is_victory:
@@ -180,7 +188,7 @@ func _show_game_over_screen(is_victory: bool, reason: String = ""):
 	center_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var panel = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(480, 0)
+	panel.custom_minimum_size = Vector2(600, 0)
 	center_container.add_child(panel)
 
 	var style = StyleBoxFlat.new()
@@ -202,9 +210,9 @@ func _show_game_over_screen(is_victory: bool, reason: String = ""):
 	var btn_container = VBoxContainer.new(); btn_container.add_theme_constant_override("separation", 12); vbox.add_child(btn_container)
 
 	var style_btn = func(btn: Button):
-		btn.custom_minimum_size = Vector2(0, 56)
+		btn.custom_minimum_size = Vector2(0, 84)
 		var btn_style = StyleBoxFlat.new(); btn_style.bg_color = Color(0.2, 0.22, 0.2); btn_style.set_corner_radius_all(12)
-		btn.add_theme_stylebox_override("normal", btn_style); btn.add_theme_font_size_override("font_size", 24)
+		btn.add_theme_stylebox_override("normal", btn_style); btn.add_theme_font_size_override("font_size", 28)
 
 	if is_victory and current_level < 25:
 		var btn_next = Button.new(); btn_next.text = "СЛЕДУЮЩАЯ МИССИЯ"; style_btn.call(btn_next); btn_container.add_child(btn_next)

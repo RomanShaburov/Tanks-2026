@@ -1,9 +1,10 @@
-[gd_scene load_steps=7 format=4 uid="uid://do63c7vcbf23h"]
+[gd_scene load_steps=8 format=4 uid="uid://do63c7vcbf23h"]
 
 [ext_resource type="Script" uid="uid://ch0yina2bsfae" path="res://scripts/Levels/EndlessMap.gd" id="1_qj0wd"]
 [ext_resource type="Texture2D" uid="uid://d0bnoilig7yxs" path="res://assets/ground_shaker_asset/Terrains/terrain.png" id="2_t1q4o"]
 [ext_resource type="PackedScene" uid="uid://csfpndcf2sqpn" path="res://scenes/WallLayer.tscn" id="3_mo3gs"]
 [ext_resource type="PackedScene" uid="uid://crbjyol17koge" path="res://scenes/obtacles/wall.tscn" id="4_ddegb"]
+[ext_resource type="NavigationPolygon" path="res://resources/navigation/endless_postsummer.tres" id="9_nav"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jr6du"]
 texture = ExtResource("2_t1q4o")
@@ -12,43 +13,65 @@ texture_region_size = Vector2i(128, 128)
 1:0/0 = 0
 2:0/0 = 0
 3:0/0 = 0
+3:0/0/custom_data_0 = true
 4:0/0 = 0
+4:0/0/custom_data_0 = true
 5:0/0 = 0
+5:0/0/custom_data_0 = true
 6:0/0 = 0
+6:0/0/custom_data_0 = true
 0:1/0 = 0
 1:1/0 = 0
 2:1/0 = 0
 3:1/0 = 0
+3:1/0/custom_data_0 = true
 4:1/0 = 0
+4:1/0/custom_data_0 = true
 5:1/0 = 0
+5:1/0/custom_data_0 = true
 6:1/0 = 0
+6:1/0/custom_data_0 = true
 0:2/0 = 0
 1:2/0 = 0
 2:2/0 = 0
 3:2/0 = 0
+3:2/0/custom_data_0 = true
 4:2/0 = 0
+4:2/0/custom_data_0 = true
 5:2/0 = 0
+5:2/0/custom_data_0 = true
 6:2/0 = 0
+6:2/0/custom_data_0 = true
 0:3/0 = 0
 1:3/0 = 0
 2:3/0 = 0
 3:3/0 = 0
+3:3/0/custom_data_0 = true
 4:3/0 = 0
+4:3/0/custom_data_0 = true
 5:3/0 = 0
+5:3/0/custom_data_0 = true
 6:3/0 = 0
+6:3/0/custom_data_0 = true
 0:4/0 = 0
 1:4/0 = 0
 2:4/0 = 0
 3:4/0 = 0
+3:4/0/custom_data_0 = true
 4:4/0 = 0
+4:4/0/custom_data_0 = true
 5:4/0 = 0
+5:4/0/custom_data_0 = true
 6:4/0 = 0
+6:4/0/custom_data_0 = true
 
 [sub_resource type="TileSet" id="TileSet_7ch0h"]
 tile_size = Vector2i(128, 128)
+custom_data_layer_0/name = "is_road"
+custom_data_layer_0/type = 1
 sources/0 = SubResource("TileSetAtlasSource_jr6du")
 
-[node name="SpringMap1" type="Node2D"]
+[node name="SpringMap2" type="Node2D"]
 script = ExtResource("1_qj0wd")
 
 [node name="TileMapLayer" type="TileMapLayer" parent="."]
@@ -80,6 +103,9 @@ rotation = 1.5708
 scale = Vector2(1.31951, 6.59755)
 
 [node name="Navigation2D" type="Node2D" parent="."]
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="Navigation2D"]
+navigation_polygon = ExtResource("9_nav")
 
 [node name="EnemySpawnPoints" type="Node2D" parent="."]
 

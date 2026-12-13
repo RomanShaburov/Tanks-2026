@@ -14,6 +14,13 @@ var _collision_cooldown: float = 0.0 # Чтобы не дергался на у�
 func _ready():
 	_type_enemy = TypeEnemy.DEFENDER
 	super._ready()
+	var controller = get_parent()
+	while controller:
+		if controller.has_method("_start_next_wave") and controller.has_method("_begin_wave_logic"):
+			_fire_rate = 1.5
+			_shoot_timer.wait_time = _fire_rate
+			break
+		controller = controller.get_parent()
 	_notice_range = 900.0
 	_patrol_angle = randf() * TAU
 	_orbit_direction = 1.0 if randf() > 0.5 else -1.0
@@ -114,3 +121,29 @@ func _get_current_target():
 			return _base
 
 	return super._get_current_target()
+
+func _is_line_clear_to_target(from: Vector2, target_node_or_pos) -> bool:
+	var target_pos = target_node_or_pos.global_position if target_node_or_pos is Node2D else target_node_or_pos
+	var excluded: Array[RID] = [get_rid()]
+	var space = get_world_2d().direct_space_state
+	while true:
+		var query = PhysicsRayQueryParameters2D.create(from, target_pos, 3, excluded)
+		var hit = space.intersect_ray(query)
+		if hit.is_empty(): return true
+		var collider = hit.collider
+		if target_node_or_pos is Node and (collider == target_node_or_pos or collider.get_parent() == target_node_or_pos):
+			return true
+		var ally = collider
+		var allied = false
+		while ally:
+			if ally is Enemy or ally.is_in_group("enemy_installations") or (ally is Base and ally.type_base == 1):
+				allied = true
+				break
+			ally = ally.get_parent()
+		if allied or (collider.has_method("destroyable") and collider.destroyable()):
+			var body_rid: RID = collider.get_rid()
+			if body_rid in excluded: return false
+			excluded.append(body_rid)
+			continue
+		return false
+	return false

@@ -67,6 +67,8 @@ func _ready():
 	_livesLabel = find_child("LivesLabel", true)
 	_moneyLabel = find_child("MoneyLabel", true)
 	_levelLabel = find_child("LevelLabel", true)
+	if get_parent().has_method("_update_wave_hud"):
+		AchievementManager.notification_visibility_changed.connect(_on_notice_visibility_changed)
 	_top_right = find_child("TopRight", true)
 
 	_setup_bases_label()
@@ -118,12 +120,18 @@ func _on_pause_pressed():
 			get_tree().paused = true
 
 func _start_level_label_fade():
+	if get_parent().has_method("_update_wave_hud"): return
 	if _levelLabel and get_tree().current_scene and get_tree().current_scene.name != "EndlessMode":
 		get_tree().create_timer(6.0).timeout.connect(func():
 			var tween = create_tween()
 			tween.tween_property(_levelLabel, "modulate:a", 0.0, 1.5)
 			tween.finished.connect(func(): _levelLabel.visible = false)
 		)
+
+func _on_notice_visibility_changed(visible: bool):
+	# A notification already carries its wave number. Avoid drawing the persistent heading behind it.
+	if _levelLabel and get_parent().has_method("_update_wave_hud"):
+		_levelLabel.visible = not visible
 
 func set_header_label(text: String, color := Color(1, 0.9, 0.4)):
 	if _levelLabel:
@@ -132,6 +140,7 @@ func set_header_label(text: String, color := Color(1, 0.9, 0.4)):
 		_levelLabel.text = text
 		if _levelLabel.label_settings:
 			_levelLabel.label_settings.font_color = color
+		_on_notice_visibility_changed(AchievementManager._toast_active)
 
 func highlight_health():
 	if _healthProgress:

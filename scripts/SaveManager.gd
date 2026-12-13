@@ -140,35 +140,93 @@ func _apply_graphics_quality(quality: String):
 			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 			viewport.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
+var _save_batch_depth: int = 0
+var _save_pending: bool = false
+
+func begin_save_batch():
+	_save_batch_depth += 1
+
+func end_save_batch():
+	assert(_save_batch_depth > 0)
+	_save_batch_depth -= 1
+	if _save_batch_depth == 0 and _save_pending:
+		_save_pending = false
+		save_game()
+
 func save_game():
+	if _save_batch_depth > 0:
+		_save_pending = true
+		return
 	var player_money = _get_money_from_active_player()
 	if player_money != -1:
 		save_data["money"] = player_money
 
-	var file = FileAccess.open(SAVE_FILE, FileAccess.WRITE)
-	if file != null:
-		var json_string = JSON.stringify(save_data)
-		file.store_line(json_string)
-		file.close()
+	_write_save_file(SAVE_FILE, save_data)
+
+func _read_save_file(path: String):
+	var file = FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return null
+	var parser = JSON.new()
+	if parser.parse(file.get_as_text()) != OK:
+		return null
+	var data = parser.data
+	if not data is Dictionary or data.is_empty():
+		return null
+	# Reject malformed structures before merging into the live progress.
+	if not data.get("player_stats", {}) is Dictionary or not data.get("purchased", {}) is Dictionary:
+		return null
+	if not data.get("money", 0) is float and not data.get("money", 0) is int:
+		return null
+	return data
+
+func _write_save_file(path: String, data: Dictionary) -> bool:
+	var temporary = path + ".tmp"
+	var backup = path + ".bak"
+	var file = FileAccess.open(temporary, FileAccess.WRITE)
+	if file == null:
+		push_error("Unable to open temporary save: " + temporary)
+		return false
+	file.store_string(JSON.stringify(data))
+	file.flush()
+	var write_error = file.get_error()
+	file.close()
+	if write_error != OK or _read_save_file(temporary) == null:
+		push_error("Unable to verify temporary save")
+		return false
+	# Never replace a good backup with a corrupted primary file.
+	var backup_source = path if _read_save_file(path) != null else temporary
+	if backup_source == path or _read_save_file(backup) == null:
+		var backup_temporary = backup + ".tmp"
+		if DirAccess.copy_absolute(backup_source, backup_temporary) != OK or _read_save_file(backup_temporary) == null:
+			push_error("Unable to prepare save backup")
+			return false
+		if DirAccess.rename_absolute(backup_temporary, backup) != OK:
+			push_error("Unable to replace save backup")
+			return false
+	if DirAccess.rename_absolute(temporary, path) != OK:
+		push_error("Unable to replace primary save")
+		return false
+	return true
+
+func _load_save_file(path: String):
+	for candidate in [path, path + ".bak", path + ".tmp"]:
+		var data = _read_save_file(candidate)
+		if data != null:
+			return data
+	return null
 
 func load_game():
-	if not FileAccess.file_exists(SAVE_FILE):
+	var data = _load_save_file(SAVE_FILE)
+	if data == null:
 		return
-
-	var file = FileAccess.open(SAVE_FILE, FileAccess.READ)
-	if file != null:
-		var json_string = file.get_as_text()
-		file.close()
-
-		var data = JSON.parse_string(json_string)
-		if data is Dictionary:
-			_merge_dict(save_data, data)
-			if typeof(save_data.purchased.get("ammo_types")) != TYPE_ARRAY:
-				save_data.purchased["ammo_types"] = []
-			for base_ammo in [0, 1, 2]:
-				if not is_purchased("ammo_types", base_ammo):
-					save_data.purchased["ammo_types"].append(base_ammo)
-			money_loaded.emit(int(save_data.get("money", 0)))
+	_merge_dict(save_data, data)
+	if typeof(save_data.purchased.get("ammo_types")) != TYPE_ARRAY:
+		save_data.purchased["ammo_types"] = []
+	for base_ammo in [0, 1, 2]:
+		if not is_purchased("ammo_types", base_ammo):
+			save_data.purchased["ammo_types"].append(base_ammo)
+	money_loaded.emit(int(save_data.get("money", 0)))
 
 func _merge_dict(target: Dictionary, source: Dictionary):
 	for key in source.keys():

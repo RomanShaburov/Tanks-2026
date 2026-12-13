@@ -15,45 +15,50 @@ func run():
 	for wave in range(1, 202):
 		assert(rules.available(wave).is_empty() == (wave % 5 != 4))
 		assert(("emp_interference" in rules.available(wave)) == (wave % 5 == 4))
-	var previous = ""
+	var previous: Array = []
 	for wave in range(4, 202, 5):
 		var chosen = rules.choose(wave, previous)
-		assert(not chosen.is_empty() and chosen != previous)
-		if wave == 4: assert(chosen != "kamikaze_swarm")
+		assert(chosen.size() == (2 if wave >= 24 else 1))
+		if chosen.size() == 2: assert(chosen[0] != chosen[1])
+		for special in chosen: assert(special not in previous)
+		if wave == 4: assert("kamikaze_swarm" not in chosen)
 		previous = chosen
 	var pool: Array = endless_script.ENEMY_POOL
-	assert(rules.candidates(pool, 4, 1000, "heavy_cavalry").size() == 2)
-	assert(rules.candidates(pool, 9, 1000, "heavy_cavalry").size() == 2)
-	assert(rules.candidates(pool, 14, 1000, "heavy_cavalry").size() == 3)
-	assert(rules.candidates(pool, 4, 27, "heavy_cavalry").is_empty())
+	assert(rules.candidates(pool, 4, 1000).size() == 4)
+	assert(rules.candidates(pool, 9, 1000).size() == 6)
+	assert(rules.candidates(pool, 14, 1000).size() == 7)
+	assert(rules.candidates(pool, 4, 27).size() == 2)
 	for entry in pool:
 		var defender = entry.res.ends_with("enemy_defender.tres")
-		assert(rules.weight(entry, "kamikaze_swarm", 14) == (0.5 if defender else (3.0 if entry.res.ends_with("enemy_kamikaze.tres") else 1.0)))
-		assert(rules.weight(entry, "ambush", 14) == (0.5 if defender else (2.0 if entry.res.get_file() in ["enemy_light.tres", "enemy_scout.tres"] else 1.0)))
+		assert(rules.weight(entry, ["kamikaze_swarm"], 14) == (0.5 if defender else (3.0 if entry.res.ends_with("enemy_kamikaze.tres") else 1.0)))
+		assert(rules.weight(entry, ["ambush"], 14) == (0.5 if defender else (2.0 if entry.res.get_file() in ["enemy_light.tres", "enemy_scout.tres"] else 1.0)))
 		for wave in [10, 19, 20, 29, 101]:
 			var expected = (0.5 if wave < 20 else 1.0) if defender else 1.0
-			assert(rules.weight(entry, "", wave) == expected)
-			assert(rules.weight(entry, "heavy_cavalry", wave) == expected)
+			var cavalry_boosted = entry.res.get_file() in ["enemy_heavy.tres", "enemy_medium.tres", "enemy_defender.tres"]
+			assert(rules.weight(entry, [], wave) == expected)
+			assert(rules.weight(entry, ["heavy_cavalry"], wave) == expected * (2 if cavalry_boosted else 1))
+			var swarm_boost = 3 if entry.res.ends_with("enemy_kamikaze.tres") else 1
+			assert(rules.weight(entry, ["heavy_cavalry", "kamikaze_swarm"], wave) == expected * (2 if cavalry_boosted else 1) * swarm_boost)
 	for special in rules.SPECIALS:
-		var candidates = rules.candidates(pool, 14, 60, special)
+		var candidates = rules.candidates(pool, 14, 60)
 		for pick in range(100):
-			assert(rules.pick(candidates, special, 14) in candidates)
+			assert(rules.pick(candidates, [special], 14) in candidates)
 	seed(12345)
 	for pair in [["kamikaze_swarm", "enemy_kamikaze.tres", "enemy_light.tres", 0.72, 0.78], ["ambush", "enemy_light.tres", "enemy_heavy.tres", 0.63, 0.70]]:
 		var sample_pool = pool.filter(func(entry): return entry.res.get_file() in [pair[1], pair[2]])
 		var preferred = 0
 		for sample in range(6000):
-			if rules.pick(sample_pool, pair[0], 14).res.get_file() == pair[1]: preferred += 1
+			if rules.pick(sample_pool, [pair[0]], 14).res.get_file() == pair[1]: preferred += 1
 		var ratio = float(preferred) / 6000.0
 		assert(ratio > pair[3] and ratio < pair[4], "Weighted selection must respect relative chances")
 	var defender_pool = pool.filter(func(entry): return entry.res.get_file() in ["enemy_defender.tres", "enemy_heavy.tres"])
 	for sample in [[19, "", 1.0 / 3.0], [20, "", 0.5], [19, "heavy_cavalry", 1.0 / 3.0], [24, "heavy_cavalry", 0.5]]:
 		var defenders = 0
 		for attempt in range(6000):
-			if rules.pick(defender_pool, sample[1], sample[0]).res.ends_with("enemy_defender.tres"): defenders += 1
+			if rules.pick(defender_pool, [] if sample[1].is_empty() else [sample[1]], sample[0]).res.ends_with("enemy_defender.tres"): defenders += 1
 		assert(absf(float(defenders) / 6000.0 - sample[2]) < 0.03)
 	print("PASS: special-wave schedule, eligibility, no repeats, exact selection weights and affordability")
-	print("PASS: defender weight changes at wave 20; heavy cavalry keeps the same weight")
+	print("PASS: cavalry doubles medium/heavy/defender weights without excluding others; modifiers combine and defender threshold remains at wave 20")
 
 	var probe = GDScript.new()
 	probe.source_code = 'extends "res://scripts/EndlessMode.gd"\nvar reloads = 0\nfunc _ready():\n _spawn_timer = Timer.new()\n add_child(_spawn_timer)\nfunc _switch_to_random_map(): reloads += 1\n'
@@ -62,12 +67,17 @@ func run():
 	root.add_child(field)
 	field.wave_number = 4
 	field._begin_wave_logic()
-	var chosen_special = field._special_wave
+	var chosen_special = field._special_waves.duplicate()
+	assert(paused and not field._wave_in_progress and field._spawn_timer.is_stopped())
 	field._begin_wave_logic()
-	assert(field._special_wave == chosen_special)
+	assert(field._special_waves == chosen_special)
+	field._wave_intro.close()
+	assert(not paused and field._wave_in_progress)
+	field._begin_wave_logic()
+	assert(not is_instance_valid(field._wave_intro) and field._special_waves == chosen_special)
 	assert(field._wave_points_left == 175)
 	field._start_next_wave()
-	assert(field.wave_number == 5 and field._special_wave == "" and not field.has_soft_ground())
+	assert(field.wave_number == 5 and field._special_waves.is_empty() and not field.has_soft_ground())
 	field._spawn_timer.stop()
 	print("PASS: wave budget unchanged, recovery does not reroll, boss transition clears modifiers")
 
@@ -77,7 +87,7 @@ func run():
 		field._current_map_node = map
 		field._terrain_tilemap = map.get_node("TileMapLayer")
 		field._terrain_revision += 1
-		field._special_wave = "soft_ground"
+		field._special_waves = ["soft_ground", "emp_interference"]
 		field._wave_in_progress = true
 		var road_cell = Vector2i.ZERO
 		var ground_cell = Vector2i.ZERO
@@ -117,16 +127,16 @@ func run():
 		field._wave_in_progress = false
 		assert(player.get_movement_speed() == 250)
 		field._wave_in_progress = true
-		field._special_wave = "ambush"
+		field._special_waves = ["ambush"]
 		assert(player.get_movement_speed() == 250)
 		player.free()
 		map.free()
 		await process_frame
 	print("PASS: all four maps distinguish road and ground; player, ordinary enemies, kamikazes and defenders use terrain; intermission restores speed")
 
-	field._special_wave = "emp_interference"
+	field._special_waves = ["emp_interference", "soft_ground"]
 	field._wave_in_progress = true
-	assert(field.has_emp_interference())
+	assert(field.has_emp_interference() and field.has_soft_ground())
 	var emp_player = load("res://scenes/Tank/Player.tscn").instantiate()
 	field.add_child(emp_player)
 	emp_player.set_physics_process(false)
@@ -172,7 +182,7 @@ func run():
 	manager._toast_queue.clear()
 	manager._dismiss_notice()
 	await create_timer(0.3).timeout
-	field._special_wave = "ambush"
+	field._special_waves = ["ambush"]
 	field.wave_number = 4
 	field._wave_in_progress = true
 	manager._queue_toast("first_blood")

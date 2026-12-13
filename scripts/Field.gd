@@ -7,6 +7,9 @@ var _victory_timer: Timer
 
 @export var current_level: int = 1
 
+func _enter_tree():
+	if SaveManager: SaveManager.begin_gameplay_saves(self)
+
 func _ready():
 	if SaveManager:
 		current_level = SaveManager.current_level
@@ -172,6 +175,8 @@ func _show_game_over_screen(is_victory: bool, reason: String = ""):
 		var player = get_tree().get_first_node_in_group("players")
 		if is_instance_valid(player) and player.get("_type_body") == Player.BODY_LIGHT:
 			AchievementManager.report("level19_light_hull")
+
+	if SaveManager: SaveManager.checkpoint_gameplay_progress()
 
 	var canvas = CanvasLayer.new()
 	canvas.layer = 100

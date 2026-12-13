@@ -78,6 +78,13 @@ var _is_on_screen: bool = true
 func get_enemy_type() -> int:
 	return _type_enemy
 
+func _get_range_multiplier() -> float:
+	if _type_enemy == TypeEnemy.KAMIKAZE or not is_instance_valid(_endless_terrain_controller): return 1.0
+	return _endless_terrain_controller.get_enemy_range_multiplier()
+
+func _get_attack_range() -> float:
+	return _attack_range * _get_range_multiplier()
+
 func _ready():
 	add_to_group("enemies")
 	_init_base_tank()
@@ -312,7 +319,8 @@ func _move_enemy(delta: float):
 	var in_attack_range = false
 	if is_instance_valid(target):
 		var dist_sq = global_position.distance_squared_to(target.global_position)
-		if dist_sq <= _attack_range * _attack_range and _target_in_sight and _roll_out_timer <= 0: in_attack_range = true
+		var attack_range = _get_attack_range()
+		if dist_sq <= attack_range * attack_range and _target_in_sight and _roll_out_timer <= 0: in_attack_range = true
 
 	# Объединяем навигацию, обход союзников и отталкивание от стен
 	var avoidance_force = _smoothed_avoidance * (1.2 if _type_enemy == TypeEnemy.BOSS else 0.7)
@@ -440,7 +448,7 @@ func _update_ray_cast():
 func _is_target_visible() -> bool:
 	if _type_enemy == TypeEnemy.ARTILLERY:
 		if (Time.get_ticks_msec() / 1000.0) - Enemy.last_spotted_time <= 2.5 and is_instance_valid(Enemy.scout_target): return true
-		if is_instance_valid(_player) and global_position.distance_to(_player.global_position) <= 500.0 and _is_target_visible_at(_player): return true
+		if is_instance_valid(_player) and global_position.distance_to(_player.global_position) <= 500.0 * _get_range_multiplier() and _is_target_visible_at(_player): return true
 		return false
 	var target = _get_current_target(); if not is_instance_valid(target): return false
 	if not _is_target_visible_at(target): return false
@@ -479,7 +487,9 @@ func _check_and_fire():
 	var target = _get_current_target(); if target == null: return
 	var dist_sq = global_position.distance_squared_to(target.global_position); var can_fire = false
 	if _type_enemy == TypeEnemy.ARTILLERY: can_fire = _target_in_sight and _reaction_timer >= 1.2
-	else: can_fire = _target_in_sight and dist_sq <= (_attack_range * _attack_range if target == _player or _type_enemy == TypeEnemy.SCOUT else 490000.0)
+	else:
+		var attack_range = _get_attack_range() if target == _player or _type_enemy == TypeEnemy.SCOUT else 700.0 * _get_range_multiplier()
+		can_fire = _target_in_sight and dist_sq <= attack_range * attack_range
 	if can_fire:
 		if _type_enemy == TypeEnemy.STATIONARY:
 			var lvl = SaveManager.current_level if SaveManager else 1
@@ -513,11 +523,14 @@ func _fire_at_pos(pos: Vector2):
 		bullet_range = _attack_range
 
 	if AudioManager: AudioManager.play_bullet_sound(s, global_position)
+	var range_multiplier = _get_range_multiplier()
 	if _type_enemy == TypeEnemy.TRIPLE:
 		for off in [0.0, -0.4, 0.4]:
 			var b = _bullet_scene.instantiate(); b.global_position = _bullet_position.global_position; b.global_rotation = a + off; get_parent().add_child(b); b.init(1, false, _damage, get_rid(), bullet_range)
+			b._max_range *= range_multiplier
 	else:
 		var b = _bullet_scene.instantiate(); b.global_position = _bullet_position.global_position; b.global_rotation = a + randf_range(-_spread, _spread); get_parent().add_child(b); b.init(2 if _type_enemy == TypeEnemy.STATIONARY else 0, false, _damage, get_rid(), bullet_range)
+		b._max_range *= range_multiplier
 		b.pass_through_allies = (_type_enemy == TypeEnemy.DEFENDER)
 	if _shot_flash: _shot_flash.play("Fire")
 	_shoot_timer.start()

@@ -36,6 +36,9 @@ var _show_base_markers: bool = false
 var _radar_active: bool = false
 var _marker_setting_scale: float = 1.0
 const BASE_MARKER_TIME = 90.0
+const MARKER_CLUSTER_RADIUS = 80.0
+const MARKER_CLUSTERS = preload("res://scripts/MarkerClusters.gd")
+var _marker_count_font: Font = ThemeDB.fallback_font
 
 # Параметры предупреждения об атаке
 var _base_under_attack: bool = false
@@ -702,37 +705,50 @@ func _on_marker_overlay_draw():
 	var screen_rect = Rect2(cam_pos, view_size)
 
 	# 1. МАРКЕР БОТОВ
-	var enemy_bases = get_tree().get_nodes_in_group("bases").filter(func(b): return b.get("type_base") == 1)
-	if enemy_bases.size() == 0:
-		for enemy in get_tree().get_nodes_in_group("enemies"):
-			if is_instance_valid(enemy) and enemy.get("_type_enemy") != 5:
-				_draw_marker_for(enemy.global_position, Color(0, 0.5, 1, 0.7), _marker_icons.enemy, screen_rect, false, 1.0)
+	var enemy_bases = get_tree().get_nodes_in_group("bases").filter(func(b): return is_instance_valid(b) and not b.is_queued_for_deletion() and b.get("type_base") == 1)
+	var enemies = get_tree().get_nodes_in_group("enemies")
+	if enemy_bases.is_empty():
+		var markers: Array = []
+		for enemy in enemies:
+			if is_instance_valid(enemy) and not enemy.is_queued_for_deletion() and enemy.get("_type_enemy") != 5:
+				var marker = _get_marker_data(enemy.global_position, screen_rect, 1.0, cam_transform)
+				if not marker.is_empty(): markers.append(marker)
+		for marker in MARKER_CLUSTERS.build(markers, MARKER_CLUSTER_RADIUS * _marker_setting_scale):
+			_draw_marker_data(marker, Color(0, 0.5, 1, 0.7), _marker_icons.enemy, false)
 
 	# 2. МАРКЕР БАЗ ВРАГА
 	if _show_base_markers:
-		for base in get_tree().get_nodes_in_group("bases"):
-			if is_instance_valid(base) and base.get("type_base") == 1:
-				_draw_marker_for(base.global_position, Color(1, 1, 0, 0.7), _marker_icons.base, screen_rect, false, 1.0)
+		for base in enemy_bases:
+			_draw_marker_for(base.global_position, Color(1, 1, 0, 0.7), _marker_icons.base, screen_rect, false, 1.0)
 
 	# 3. МАРКЕР БАЗЫ ИГРОКА (При атаке)
 	if _base_under_attack:
 		_draw_marker_for(_player_base_pos, Color.GREEN, _marker_icons.warning, screen_rect, true, 1.2)
 
 	# 4. МАРКЕР БОССА
-	for enemy in get_tree().get_nodes_in_group("enemies"):
-		if is_instance_valid(enemy) and enemy.get("_type_enemy") == 5:
+	for enemy in enemies:
+		if is_instance_valid(enemy) and not enemy.is_queued_for_deletion() and enemy.get("_type_enemy") == 5:
 			_draw_marker_for(enemy.global_position, Color("#f34235"), _marker_icons.boss, screen_rect, false, 1.3)
 
 func _draw_marker_for(target_pos: Vector2, color: Color, icon: Texture2D, screen_rect: Rect2, pulse: bool, max_scale: float):
-	if screen_rect.has_point(target_pos): return
+	var marker = _get_marker_data(target_pos, screen_rect, max_scale, _player.get_viewport().get_canvas_transform())
+	if not marker.is_empty(): _draw_marker_data(marker, color, icon, pulse)
+
+func _get_marker_data(target_pos: Vector2, screen_rect: Rect2, max_scale: float, cam_transform: Transform2D) -> Dictionary:
+	if screen_rect.has_point(target_pos): return {}
 	var center = screen_rect.get_center(); var dir = (target_pos - center).normalized(); var dist = center.distance_to(target_pos)
 	var marker_pos = _get_intersect_pos(center, dir, screen_rect); var margin = 80.0
 	marker_pos.x = clamp(marker_pos.x, screen_rect.position.x + margin, screen_rect.end.x - margin)
 	marker_pos.y = clamp(marker_pos.y, screen_rect.position.y + margin, screen_rect.end.y - margin)
-	var draw_pos = _player.get_viewport().get_canvas_transform() * marker_pos
+	var draw_pos = cam_transform * marker_pos
 
 	var base_scale = clamp(remap(dist, 800, 3000, max_scale, 0.5), 0.5, max_scale)
-	var scale_factor = base_scale * _marker_setting_scale
+	return {"position": draw_pos, "direction": dir, "scale": base_scale * _marker_setting_scale, "count": 1}
+
+func _draw_marker_data(marker: Dictionary, color: Color, icon: Texture2D, pulse: bool):
+	var draw_pos: Vector2 = marker.position
+	var dir: Vector2 = marker.direction
+	var scale_factor: float = marker.scale
 
 	if pulse: scale_factor *= 1.0 + (sin(Time.get_ticks_msec() * 0.005) * 0.12)
 
@@ -743,6 +759,12 @@ func _draw_marker_for(target_pos: Vector2, color: Color, icon: Texture2D, screen
 		_marker_overlay.draw_texture_rect(icon, Rect2(draw_pos - icon_size/2, icon_size), false, Color(1, 1, 1, 0.9))
 	var pts = PackedVector2Array([draw_pos + dir * (35 * scale_factor), draw_pos + dir.rotated(0.4) * (20 * scale_factor), draw_pos + dir.rotated(-0.4) * (20 * scale_factor)])
 	_marker_overlay.draw_colored_polygon(pts, Color(color.r, color.g, color.b, 0.7))
+	if marker.count >= 3:
+		var text := str(marker.count)
+		var font_size := maxi(14, roundi(22 * scale_factor))
+		var text_pos := draw_pos + Vector2(16, 22) * scale_factor
+		_marker_overlay.draw_string_outline(_marker_count_font, text_pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, Color(0, 0, 0, 0.95))
+		_marker_overlay.draw_string(_marker_count_font, text_pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color.WHITE)
 
 func _get_intersect_pos(center: Vector2, dir: Vector2, rect: Rect2) -> Vector2:
 	var t_max = Vector2.ZERO

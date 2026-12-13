@@ -142,6 +142,38 @@ func _apply_graphics_quality(quality: String):
 
 var _save_batch_depth: int = 0
 var _save_pending: bool = false
+var _gameplay_save_owner: WeakRef
+var _gameplay_save_owner_id: int = 0
+var _save_checkpoint_pending: bool = false
+
+func begin_gameplay_saves(owner: Node):
+	if _gameplay_save_owner_id == owner.get_instance_id(): return
+	if _gameplay_save_owner_id != 0:
+		_on_gameplay_scene_exiting(_gameplay_save_owner_id)
+	_gameplay_save_owner = weakref(owner)
+	_gameplay_save_owner_id = owner.get_instance_id()
+	owner.tree_exiting.connect(_on_gameplay_scene_exiting.bind(_gameplay_save_owner_id), CONNECT_ONE_SHOT)
+
+func _is_gameplay_save_active() -> bool:
+	return _gameplay_save_owner != null and is_instance_valid(_gameplay_save_owner.get_ref())
+
+func checkpoint_gameplay_progress():
+	_save_checkpoint_pending = true
+	save_game()
+
+func _on_gameplay_scene_exiting(owner_id: int):
+	if _gameplay_save_owner_id != owner_id: return
+	_gameplay_save_owner = null
+	_gameplay_save_owner_id = 0
+	if _save_pending: save_game()
+
+func _notification(what: int):
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and _is_gameplay_save_active() and _save_pending:
+		checkpoint_gameplay_progress()
+
+func _exit_tree():
+	if _is_gameplay_save_active() and _save_pending:
+		checkpoint_gameplay_progress()
 
 func begin_save_batch():
 	_save_batch_depth += 1
@@ -150,18 +182,24 @@ func end_save_batch():
 	assert(_save_batch_depth > 0)
 	_save_batch_depth -= 1
 	if _save_batch_depth == 0 and _save_pending:
-		_save_pending = false
 		save_game()
 
 func save_game():
-	if _save_batch_depth > 0:
+	var gameplay_active = _is_gameplay_save_active()
+	# Keep live money in memory even if the player is freed before the scene exits.
+	if gameplay_active: _sync_player_money()
+	if _save_batch_depth > 0 or (gameplay_active and not _save_checkpoint_pending):
 		_save_pending = true
 		return
+	if not gameplay_active: _sync_player_money()
+	var saved = _write_save_file(SAVE_FILE, save_data)
+	_save_pending = not saved
+	_save_checkpoint_pending = false
+
+func _sync_player_money():
 	var player_money = _get_money_from_active_player()
 	if player_money != -1:
 		save_data["money"] = player_money
-
-	_write_save_file(SAVE_FILE, save_data)
 
 func _read_save_file(path: String):
 	var file = FileAccess.open(path, FileAccess.READ)
@@ -217,6 +255,7 @@ func _load_save_file(path: String):
 	return null
 
 func load_game():
+	if _is_gameplay_save_active() and _save_pending: return
 	var data = _load_save_file(SAVE_FILE)
 	if data == null:
 		return

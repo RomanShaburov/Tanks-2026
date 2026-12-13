@@ -134,6 +134,7 @@ func _spawn_explosion_damage(radius: float, damage_value: int):
 
 	var results = space_state.intersect_shape(query)
 	var damaged_targets = []
+	var is_endless = is_instance_valid(_endless_terrain_controller)
 
 	for result in results:
 		var collider = result.collider
@@ -145,7 +146,9 @@ func _spawn_explosion_damage(radius: float, damage_value: int):
 				target = target.get_parent()
 
 		if target.has_method("take_damage") and not target in damaged_targets:
-			target.take_damage(damage_value)
+			var is_ally = target.is_in_group("enemies") or target.is_in_group("enemy_installations") or (target is Base and target.type_base == 1)
+			var target_damage = damage_value * 2 if is_endless and is_ally else damage_value
+			target.take_damage(target_damage)
 			damaged_targets.append(target)
 
 	if AudioManager:

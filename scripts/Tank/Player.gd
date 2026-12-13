@@ -221,6 +221,10 @@ func fire_touch():
 			sound_type = PLASMA
 		AudioManager.play_bullet_sound(sound_type, global_position)
 
+	if is_instance_valid(_endless_terrain_controller) and _endless_terrain_controller.should_fire_blank_round():
+		_finish_shot(true)
+		return
+
 	var spawn_pos = _get_safe_bullet_spawn_pos()
 
 	if _type_bullet == RICOCHET:
@@ -252,9 +256,14 @@ func fire_touch():
 		var final_damage = int(base_bullet_damage * _base_damage_mult)
 		bullet.init(_type_bullet, true, final_damage)
 
-	if has_node("ShotAnimation"):
-		$ShotAnimation.global_position = _bullet_position.global_position
-		$ShotAnimation.play("Fire")
+	_finish_shot()
+
+func _finish_shot(blank_round: bool = false):
+	var effect = get_node_or_null("BlankShotAnimation" if blank_round else "ShotAnimation") as AnimatedSprite2D
+	if effect:
+		effect.global_position = _bullet_position.global_position
+		if blank_round: effect.global_rotation = _gun.global_rotation
+		effect.play("Blank" if blank_round else "Fire")
 
 	_shoot_timer.start(_get_reload_time() * _base_rof_mult)
 
@@ -284,6 +293,8 @@ func use_move_vector_aim(move_vector: Vector2):
 	var desired_dir = -move_vector.normalized() if _controls_inverted else move_vector.normalized()
 	var final_angle = desired_dir.angle() + PI/2
 	var is_assist_on = SaveManager.get_setting("game", "aim_assist", true) if SaveManager else true
+	if is_instance_valid(_endless_terrain_controller) and _endless_terrain_controller.has_broken_electronics():
+		is_assist_on = false
 
 	if is_assist_on:
 		var best_target = null
@@ -419,13 +430,13 @@ func take_damage(damage: int, ignore_invul: bool = false):
 
 func _destroy():
 	_lives -= 1
+	if _lives <= 0 and SaveManager: SaveManager.save_game()
 	lives_changed.emit(_lives)
 	_burn_timer = 0
 	modulate = Color.WHITE
 	if _burn_particles: _burn_particles.emitting = false
 	if _lives > 0: _revive()
 	else:
-		if SaveManager: SaveManager.save_game()
 		super._destroy()
 
 func _revive():

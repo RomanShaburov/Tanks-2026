@@ -404,7 +404,7 @@ func _update_ammo_ui():
 			buy_ammo_btn.text = "КУПЛЕНО"
 			buy_ammo_btn.disabled = true
 		else:
-			buy_ammo_btn.text = "КУПИТЬ · " + str(ammo_data.price)
+			buy_ammo_btn.text = "КУПИТЬ " + str(ammo_data.price)
 			buy_ammo_btn.disabled = money < ammo_data.price
 
 	equip_ammo_btn.disabled = not owned_preview

@@ -119,6 +119,7 @@ func _pick_without_repeat(pool: Array, last: String) -> String:
 	return options[randi() % options.size()]
 
 func _load_map(path: String):
+	_set_map_bounds(null)
 	# The first frame is already covered; later maps fade out the existing field.
 	if _current_map_node:
 		await _fade_screen(true)
@@ -129,6 +130,7 @@ func _load_map(path: String):
 	if not map_scene:
 		push_error("Unable to load endless map: " + path)
 		await _fade_screen(false)
+		_set_map_bounds(_current_map_node)
 		return
 	if _current_map_node:
 		_current_map_node.queue_free()
@@ -169,6 +171,7 @@ func _load_map(path: String):
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	await _fade_screen(false)
+	_set_map_bounds(_current_map_node)
 	_begin_wave_logic()
 
 func _begin_wave_logic():
@@ -211,11 +214,7 @@ func _show_special_wave_intro():
 		_intro_music_process_mode = _musicPlayer.process_mode
 		_musicPlayer.process_mode = Node.PROCESS_MODE_ALWAYS
 	for player in get_tree().get_nodes_in_group("players"):
-		for joystick in [player.get("_joystick"), player.get("_aim")]:
-			if is_instance_valid(joystick) and joystick.has_method("_reset_joystick"):
-				joystick._active_touch_index = -1
-				joystick._is_joystick_active = false
-				joystick._reset_joystick()
+		if player is Player: player.release_controls()
 	_intro_paused_tree = true
 	get_tree().paused = true
 

@@ -466,13 +466,26 @@ func _destroy():
 		super._destroy()
 
 func _revive():
+	_hp = _max_hp
+	health_changed.emit(_hp, _max_hp)
+	_update_damage_visuals()
+	return_to_spawn()
+
+func release_controls():
+	for stick in [_joystick, _aim]:
+		if is_instance_valid(stick) and stick.has_method("_reset_joystick"):
+			stick._active_touch_index = -1
+			stick._is_joystick_active = false
+			stick._reset_joystick()
+	_move_input = Vector2.ZERO
+
+func return_to_spawn():
 	_ram_stun_left = 0.0
 	_ram_knockback = Vector2.ZERO
 	_move_input = Vector2.ZERO
 	velocity = Vector2.ZERO
-	_hp = _max_hp; global_position = _start_position
-	health_changed.emit(_hp, _max_hp)
-	_update_damage_visuals(); _start_invulnerability(3.0)
+	global_position = _start_position
+	_start_invulnerability(3.0)
 
 func _start_invulnerability(duration: float):
 	_is_invulnerable = true
@@ -480,7 +493,9 @@ func _start_invulnerability(duration: float):
 	_invul_tween = create_tween().set_loops()
 	_invul_tween.tween_property(self, "modulate:a", 0.3, 0.2)
 	_invul_tween.tween_property(self, "modulate:a", 1.0, 0.2)
+	var active_tween = _invul_tween
 	get_tree().create_timer(duration, false).timeout.connect(func():
+		if active_tween != _invul_tween: return
 		_is_invulnerable = false; if _invul_tween: _invul_tween.kill()
 		modulate.a = 1.0
 	)

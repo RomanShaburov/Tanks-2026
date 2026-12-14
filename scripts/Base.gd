@@ -56,6 +56,7 @@ var _turret_damage: int = 25
 var _turret_rof: float = 1.8
 
 var _my_spawned_enemies: Array = []
+var _is_destroyed: bool = false
 
 func _enter_tree():
 	add_to_group("bases")
@@ -244,6 +245,7 @@ func _setup_base_collision():
 	_base_body.add_child(cs)
 
 func _on_bullet_entered(area):
+	if _is_destroyed or is_queued_for_deletion() or not is_instance_valid(area) or area.is_queued_for_deletion(): return
 	if area.has_method("is_player"):
 		var is_player_bullet = area.is_player()
 		if (is_player_bullet and type_base == TypeBase.ENEMY) or (not is_player_bullet and type_base == TypeBase.PLAYER):
@@ -263,6 +265,7 @@ func _setup_base_appearance():
 	if sprite != null: sprite.modulate = Color(1.0, 0.4, 0.4) if type_base == TypeBase.ENEMY else Color(0.5, 1.0, 0.8)
 
 func take_damage(amount: int):
+	if _is_destroyed or is_queued_for_deletion(): return
 	_hp -= amount
 	_update_damage_visuals()
 	_update_destruction_effects()
@@ -328,6 +331,8 @@ func _update_damage_visuals():
 	tween.tween_property(sprite, "modulate", target_color, 0.05)
 
 func _destroy():
+	if _is_destroyed or is_queued_for_deletion(): return
+	_is_destroyed = true
 	if type_base == TypeBase.ENEMY and AchievementManager:
 		AchievementManager.report("base_destroyed")
 	base_state.emit(type_base)

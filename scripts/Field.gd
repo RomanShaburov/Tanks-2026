@@ -4,6 +4,10 @@ var _musicPlayer: AudioStreamPlayer
 var _pauseScene: PackedScene
 var _currentPause: Node
 var _victory_timer: Timer
+var _map_bounds := Rect2()
+var _watched_player: Player
+var _outside_time := 0.0
+var _fate_window: CanvasLayer
 
 @export var current_level: int = 1
 
@@ -101,6 +105,61 @@ func _connect_player_lives():
 	if player and player.has_signal("lives_changed"):
 		if not player.lives_changed.is_connected(_on_player_lives_changed):
 			player.lives_changed.connect(_on_player_lives_changed)
+		_watched_player = player as Player
+		if has_node("BorderWalls"):
+			_set_map_bounds(self)
+
+func _set_map_bounds(arena: Node):
+	_outside_time = 0.0
+	_map_bounds = Rect2()
+	if not arena: return
+	var walls = arena.get_node_or_null("BorderWalls")
+	if not walls: return
+	# Some missions split a side into several segments. Ignore the overhang
+	# at the ends of each segment when measuring the perpendicular sides.
+	var left := INF
+	var right := -INF
+	var top := INF
+	var bottom := -INF
+	for wall in walls.get_children():
+		var shape := wall.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if not shape or not shape.shape or shape.disabled: continue
+		var rect: Rect2 = shape.global_transform * shape.shape.get_rect()
+		if rect.size.y > rect.size.x:
+			left = minf(left, rect.position.x)
+			right = maxf(right, rect.end.x)
+		else:
+			top = minf(top, rect.position.y)
+			bottom = maxf(bottom, rect.end.y)
+	if right > left and bottom > top:
+		_map_bounds = Rect2(left, top, right - left, bottom - top)
+
+func _physics_process(delta: float):
+	if not _map_bounds.has_area() or is_instance_valid(_fate_window): return
+	if not is_instance_valid(_watched_player) or _watched_player.is_queued_for_deletion(): return
+	if _map_bounds.has_point(_watched_player.global_position):
+		_outside_time = 0.0
+		return
+	# Give physics a chance to resolve brief overlaps.
+	_outside_time += delta
+	if _outside_time < 0.2: return
+	_outside_time = 0.0
+	_watched_player.release_controls()
+	_fate_window = load("res://scripts/MenuScripts/FateWindow.gd").new()
+	_fate_window.surrendered.connect(_watched_player._destroy)
+	_fate_window.finished.connect(_finish_fate)
+	add_child(_fate_window)
+
+func _finish_fate(result: String):
+	_fate_window = null
+	if result == "surrender":
+		# The life was deducted on the red button while the game was paused.
+		if not is_instance_valid(_watched_player) or _watched_player.get_lives() <= 0:
+			_on_player_lives_changed(0)
+	elif result == "skull":
+		_watched_player._destroy()
+	else:
+		_watched_player.return_to_spawn()
 
 func _on_player_lives_changed(lives: int):
 	if lives <= 0:

@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://cir8jp3jgfkn"
+path="res://.godot/imported/terminal.fnt-3c8c7339d5a7a615f6e1b7d6bf0ec0c3.fontdata"
+
+[deps]
+
+source_file="res://assets/fate/terminal.fnt"
+dest_files=["res://.godot/imported/terminal.fnt-3c8c7339d5a7a615f6e1b7d6bf0ec0c3.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

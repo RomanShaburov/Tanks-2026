@@ -26,6 +26,7 @@ var _type_gun: int = 1
 var _color: int = 0
 var _invul_tween: Tween
 var _gun_damage_mult: float = 1.0
+const WEAPONS = preload("res://scripts/Tank/PlayerWeaponStats.gd")
 const BLANK_SHOT_TEXTURES = [
 	preload("res://assets/future_tanks/PNG/Effects/Smoke_A.png"),
 	preload("res://assets/future_tanks/PNG/Effects/Smoke_B.png"),
@@ -234,6 +235,7 @@ func fire_touch():
 
 	var spawn_pos = _get_safe_bullet_spawn_pos()
 	var damage_multiplier = _gun_damage_mult * _base_damage_mult
+	var final_damage = int(WEAPONS.AMMO_DAMAGE[_type_bullet] * damage_multiplier)
 
 	if _type_bullet == RICOCHET:
 		if _ricochet_bullet_scene == null:
@@ -242,9 +244,7 @@ func fire_touch():
 		rb.global_position = spawn_pos
 		rb.rotation_degrees = _gun.global_rotation_degrees
 		get_parent().add_child(rb)
-		var base_bullet_damage = 22
 		var splash_base = 14
-		var final_damage = int(base_bullet_damage * damage_multiplier)
 		var final_splash = int(splash_base * damage_multiplier)
 		rb.init(true, final_damage, final_splash, get_rid(), 2, false)
 	else:
@@ -253,15 +253,6 @@ func fire_touch():
 		bullet.rotation_degrees = _gun.global_rotation_degrees
 		get_parent().add_child(bullet)
 
-		var base_bullet_damage = 25
-		match _type_bullet:
-			PLASMA: base_bullet_damage = 25
-			MEDIUM: base_bullet_damage = 40
-			LIGHT: base_bullet_damage = 15
-			HE: base_bullet_damage = 30
-			BOPS: base_bullet_damage = 26
-
-		var final_damage = int(base_bullet_damage * damage_multiplier)
 		bullet.init(_type_bullet, true, final_damage)
 
 	_finish_shot()
@@ -294,15 +285,7 @@ func _finish_shot(blank_round: bool = false):
 	_shoot_timer.start(_get_reload_time() * _base_rof_mult)
 
 func _get_reload_time() -> float:
-	var reload_base = 1.0
-	match _type_gun:
-		GUN_LIGHT: reload_base = 0.65
-		GUN_MEDIUM: reload_base = 1.0
-		GUN_HEAVY: reload_base = 1.8
-		GUN_LMEDIUM: reload_base = 0.9
-		GUN_MHEAVY: reload_base = 0.8
-	var rof_color_bonus = 0.1 if _color == COLOR_GREEN else 0.05 if _color == COLOR_AZURE else 0.0
-	return max(0.1, reload_base + rof_color_bonus)
+	return WEAPONS.reload_time(_type_gun, _color)
 
 func _get_current_bullet_range() -> float:
 	if _type_bullet == RICOCHET:
@@ -506,26 +489,20 @@ func select_type(body_type: int, gun_type: int, color_type: int):
 	_update_appearance()
 
 func _update_stats():
-	var hp_base = 100; var speed_base = 250; var dmg_mod = 1.0; var reload_base = 1.0; var armor_base = 0.0
+	var hp_base = 100; var speed_base = 250; var armor_base = 0.0
 	match _type_body:
 		BODY_LIGHT: hp_base = 110; speed_base = 280; armor_base = -0.15
 		BODY_MEDIUM: hp_base = 100; speed_base = 250; armor_base = 0.0
 		BODY_HEAVY: hp_base = 200; speed_base = 180; armor_base = 0.3
 		BODY_LMEDIUM: hp_base = 120; speed_base = 260; armor_base = 0.1
 		BODY_MHEAVY: hp_base = 175; speed_base = 220; armor_base = 0.2
-	match _type_gun:
-		GUN_LIGHT: dmg_mod = 0.7; reload_base = 0.65
-		GUN_MEDIUM: dmg_mod = 1.0; reload_base = 1.0
-		GUN_HEAVY: dmg_mod = 3.0; reload_base = 1.8
-		GUN_LMEDIUM: dmg_mod = 1.15; reload_base = 0.75
-		GUN_MHEAVY: dmg_mod = 1.6; reload_base = 1.0
 	var hp_bonus = 30 if _color == COLOR_GREEN else 5 if _color == COLOR_AZURE else 0
 	var speed_bonus = -15 if _color == COLOR_GREEN else 20 if _color == COLOR_AZURE else 0
 	_max_hp = hp_base + hp_bonus; _hp = _max_hp; _speed = speed_base + speed_bonus
-	_gun_damage_mult = dmg_mod
+	_gun_damage_mult = WEAPONS.GUNS[_type_gun].dmg_mod
 	_damage = int(30 * _gun_damage_mult)
 	_armor = clamp(armor_base + (0.1 if _color == COLOR_GREEN else -0.1 if _color == COLOR_AZURE else 0.0), -0.9, 0.9)
-	if _shoot_timer: _shoot_timer.wait_time = max(0.1, reload_base + (0.1 if _color == COLOR_GREEN else 0.05 if _color == COLOR_AZURE else 0.0))
+	if _shoot_timer: _shoot_timer.wait_time = _get_reload_time()
 	health_changed.emit(_hp, _max_hp)
 
 func add_money(amount: int):

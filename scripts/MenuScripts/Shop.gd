@@ -68,18 +68,13 @@ var bodies = [
 	{"id": 4, "name": "Утяжеленный корпус", "price": 6000, "hp": 175, "speed": 220, "armor": 20, "file": "Hull_03", "offset": -10}
 ]
 
-var guns = [
-	{"id": 0, "name": "Легкая пушка", "price": 7000, "dmg_mod": 0.7, "rof": 0.65, "file": "Gun_01"},
-	{"id": 1, "name": "Средняя пушка", "price": 0, "dmg_mod": 1.0, "rof": 1.0, "file": "Gun_03"},
-	{"id": 2, "name": "Тяжелая пушка", "price": 2000, "dmg_mod": 3.0, "rof": 1.8, "file": "Gun_08"},
-	{"id": 3, "name": "Облегченная пушка", "price": 4500, "dmg_mod": 1.15, "rof": 0.75, "file": "Gun_04"},
-	{"id": 4, "name": "Утяжеленная пушка", "price": 5500, "dmg_mod": 1.6, "rof": 1.0, "file": "Gun_07"}
-]
+const WEAPONS = preload("res://scripts/Tank/PlayerWeaponStats.gd")
+var guns = WEAPONS.GUNS
 
 var colors = [
-	{"id": 0, "name": "Коричневый", "price": 0, "hp_bonus": 0, "speed_bonus": 0, "armor_bonus": 0, "rof_bonus": 0.0, "folder": "Color_A", "color": Color("a47d6c")},
-	{"id": 1, "name": "Зеленый", "price": 2000, "hp_bonus": 30, "speed_bonus": -15, "armor_bonus": 10, "rof_bonus": 0.1, "folder": "Color_B", "color": Color("888456")},
-	{"id": 2, "name": "Лазурный", "price": 4000, "hp_bonus": 5, "speed_bonus": 30, "armor_bonus": -10, "rof_bonus": 0.05, "folder": "Color_C", "color": Color("699f9c")}
+	{"id": 0, "name": "Коричневый", "price": 0, "hp_bonus": 0, "speed_bonus": 0, "armor_bonus": 0, "rof_bonus": WEAPONS.COLOR_RELOAD[0], "folder": "Color_A", "color": Color("a47d6c")},
+	{"id": 1, "name": "Зеленый", "price": 2000, "hp_bonus": 30, "speed_bonus": -15, "armor_bonus": 10, "rof_bonus": WEAPONS.COLOR_RELOAD[1], "folder": "Color_B", "color": Color("888456")},
+	{"id": 2, "name": "Лазурный", "price": 4000, "hp_bonus": 5, "speed_bonus": 30, "armor_bonus": -10, "rof_bonus": WEAPONS.COLOR_RELOAD[2], "folder": "Color_C", "color": Color("699f9c")}
 ]
 
 var ammo_types = [
@@ -377,7 +372,7 @@ func _update_ammo_ui():
 	if _ammo_desc_label:
 		_ammo_desc_label.text = ammo_data.desc
 
-	var damages = [25, 40, 15, 30, 26, 22]
+	var damages = WEAPONS.AMMO_DAMAGE
 	var ranges = [650, 300, 1000, 550, 1100, 1200]
 	var speeds = [540, 240, 420, 300, 480, 540]
 	_ammo_stats_label.text = "БАЗОВЫЙ УРОН: %d\nДАЛЬНОСТЬ: %s ед.\nСКОРОСТЬ: %s ед/с" % [damages[current_ammo_idx], String.num(ranges[current_ammo_idx] / PIXELS_PER_SHOP_UNIT, 1), String.num(speeds[current_ammo_idx] / PIXELS_PER_SHOP_UNIT, 1)]
@@ -429,7 +424,7 @@ func _update_tank_ui():
 	if damage_label: damage_label.text = "УРОН: x" + str(gun.dmg_mod)
 	if hp_label: hp_label.text = "ЗДОРОВЬЕ: " + str(body.hp + color.hp_bonus)
 	if speed_label: speed_label.text = "СКОРОСТЬ: " + str(body.speed + color.speed_bonus)
-	if rof_label: rof_label.text = "ПЕРЕЗАРЯДКА: " + str(gun.rof + color.rof_bonus) + " сек"
+	if rof_label: rof_label.text = "ПЕРЕЗАРЯДКА: " + str(WEAPONS.reload_time(current_gun_idx, current_color_idx)) + " сек"
 	var total_armor = body.armor + color.armor_bonus
 	if armor_label: armor_label.text = "БРОНЯ: " + str(total_armor) + "%"
 

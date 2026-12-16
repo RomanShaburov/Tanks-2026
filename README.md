@@ -8,7 +8,7 @@
 
 Было придумано и реализовано кучу идей и механик моей неугомонно придумывающих их головы.
 
-Надеемся вам понравится наше творение, старались делать его с душой. Если будут пожелания/идеи/конструктивная критика дайте знать в [GitHub Issues](https://github.com/top-it-090304/Selyavi/issues).
+Надеемся вам понравится наше творение, старались делать его с душой. Если будут пожелания/идеи/конструктивная критика дайте знать в [GitHub Issues](https://github.com/RomanShaburov/Tanks-2026/issues).
 
 От людей для людей. От RomanShaburov и Max252t.
 
@@ -18,12 +18,12 @@
 
 ## Скачать игру
 
-Выберите сборку для своего устройства в [разделе Releases](https://github.com/top-it-090304/Selyavi/releases).
+Выберите сборку для своего устройства в [разделе Releases](https://github.com/RomanShaburov/Tanks-2026/releases).
 
 | Платформа | Скачать | Версия игры |
 | --- | --- | --- |
-| Android | [Release APK](https://github.com/top-it-090304/Selyavi/releases/download/Tanks_2026_v1.0.0/Tanks2026-1.0.3-release.apk) | Актуальная сборка 1.0.3 от 10.12.2026 |
-| Aurora OS | [RPM (ARM32)](https://github.com/top-it-090304/Selyavi/releases/download/Tanks_2026_v1.0.0/org.godot.tanks-1.0.0-1.armv7hl.rpm) | **Старая версия игры** |
+| Android | [Release APK](https://github.com/RomanShaburov/Tanks-2026/releases/download/v1.0.4/Tanks2026-1.0.4-release.apk) | Актуальная сборка 1.0.4 от 16.12.2026 |
+| Aurora OS | [RPM (ARM32)](https://github.com/RomanShaburov/Tanks-2026/releases/download/v1.0.4/org.godot.tanks-1.0.0-1.armv7hl.rpm) | Архивная версия 1.0.0 |
 
 RPM для Aurora OS содержит старую версию игры. Новая RPM-сборка не выпускалась.
 
@@ -78,7 +78,7 @@ RPM для Aurora OS содержит старую версию игры. Нов
 
 ## Есть что сказать?
 
-Нашли ошибку, придумали идею или хотите поделиться впечатлениями? Напишите нам в [GitHub Issues](https://github.com/top-it-090304/Selyavi/issues). Конструктивная критика тоже приветствуется.
+Нашли ошибку, придумали идею или хотите поделиться впечатлениями? Напишите нам в [GitHub Issues](https://github.com/RomanShaburov/Tanks-2026/issues). Конструктивная критика тоже приветствуется.
 
 Для сообщения об ошибке укажите устройство, версию игры и шаги, после которых она появляется. Скриншот или видео помогут разобраться.
 
@@ -115,7 +115,7 @@ Images/       Скриншоты для README
 
 ### Требования
 
-- [Godot Engine 4.4](https://godotengine.org/download) с установленным Aurora OS Godot Plugin
+- Godot Engine 4.4 с установленным Aurora OS Godot Plugin
 - Экспортные шаблоны `AuroraOS-5.x.x`
 - Linux-машина с установленным `rpmbuild` и `patchelf`
 
